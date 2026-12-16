@@ -53,7 +53,7 @@ A **Request initiated** event is recorded immediately before the server makes th
 
 ## Dictionary approval and visual-only policy
 
-The bundled JSON now contains 422 approved entries: 417 records imported from the owner-supplied Markdown export and five app/reference examples. Imported records are categorized and include a concise object description and a provenance note. The source phrases remain available in `source_text` and `source_variants`.
+The bundled JSON now contains 418 unique approved object entries: 417 imported source records consolidated into 413 unique object names, plus five app/reference examples. Four imported records whose object names overlapped reference examples are merged into those entries. Imported records are categorized and include a concise object description and a provenance note. The source phrases remain available in `source_text` and `source_variants`.
 
 Every current feature record (1,259 total after consolidating one duplicate feature label) is marked `visual_only: true` and `review_status: approved`. Feature descriptions refer to visible image content, not object use, sound, touch, smell, or taste. A small number of source phrases were clarified where the original wording included a nonvisual or ambiguous term. The original source wording remains preserved in `source_text`.
 
