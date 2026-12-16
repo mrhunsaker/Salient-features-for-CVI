@@ -159,7 +159,7 @@ def _clean_svg(raw: str) -> bytes:
     root.set("width", "1000")
     root.set("height", "700")
     root.set("viewBox", "0 0 1000 700")
-    forbidden = {"script", "foreignObject", "iframe", "audio", "video"}
+    forbidden = {"script", "style", "foreignObject", "iframe", "audio", "video", "image", "filter", "animate", "set"}
     for parent in root.iter():
         for child in list(parent):
             if child.tag.split("}")[-1] in forbidden:
@@ -173,13 +173,11 @@ def _clean_svg(raw: str) -> bytes:
                 del parent.attrib[attr]
     if any(node.tag.split("}")[-1] == "text" for node in root.iter()):
         raise GenerationError("SVG contains text labels; image prompt requires no text.")
+    # Enforce a true solid-black canvas rather than trusting the model's background.
+    bg = ET.Element("{http://www.w3.org/2000/svg}rect", {"x":"0","y":"0","width":"1000","height":"700","fill":"#000000"})
+    root.insert(0, bg)
     serialized = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-    if b"#000000" not in serialized.lower() and b"#000" not in serialized.lower():
-        # Add a deterministic black background if the model omitted one.
-        bg = ET.Element("{http://www.w3.org/2000/svg}rect", {"x":"0","y":"0","width":"1000","height":"700","fill":"#000000"})
-        root.insert(0, bg)
-        serialized = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-    if b"#ff3038" not in serialized.lower() and b"#ff3038" not in serialized:
+    if b"#ff3038" not in serialized.lower():
         raise GenerationError("SVG is missing the required red feature highlight (#ff3038).")
     return serialized
 
