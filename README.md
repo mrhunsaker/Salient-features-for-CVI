@@ -38,6 +38,8 @@ The application provides a browser-based interface backed by a Python server on 
 - Generate one image variant for each of the object's two or three visual-only feature records.
 - Ask the model for a self-contained SVG with a thick red outline around the selected feature.
 - Validate and sanitize the SVG, render a 2000 × 1400 PNG locally, and package both formats with a JSON manifest.
+- View a live, provider-neutral activity log showing each request, model, feature, prompt size, provider response, and failure.
+- Inspect the exact prompt text submitted for each feature.
 - Download the complete set as a ZIP file.
 
 **Important implementation detail:** the shared provider pipeline asks text-capable models to write SVG markup. It does not call each provider's proprietary/native image-generation endpoint. CairoSVG performs SVG-to-PNG conversion locally. This approach provides a common workflow across hosted text models and Ollama, but generated vector illustrations are generally simplified rather than photorealistic.
@@ -141,7 +143,7 @@ flowchart TD
     K --> L[Browser downloads ZIP]
 ```
 
-The server reads provider credentials from `.env`; browser JavaScript never receives the secret values. See [architecture and pipeline documentation](docs/architecture/overview.md) for the full component map, sequence diagram, validation decisions, and current limitations.
+The server reads provider credentials from `.env`; browser JavaScript never receives the secret values. Generation runs as a background job so the browser can poll its progress while the provider is working. The activity log records a request-start event before the network call and a response-received event only after a valid provider response is parsed; failed calls are reported separately. The full prompt is available in the activity log for inspection. See [architecture and pipeline documentation](docs/architecture/overview.md) for the component map, API, validation decisions, and current limitations.
 
 ## Salient-feature selection logic
 
@@ -157,7 +159,7 @@ See [Salient visual features](docs/concepts/salient-features.md) for a detailed 
 
 ## Documentation site
 
-The project uses [Zensical](https://zensical.org/) with the [Catppuccin Zensical](https://pypi.org/project/catppuccin-zensical/) theme. Documentation uses a conventional MkDocs-compatible `docs/` layout and a `mkdocs.yml` compatibility configuration alongside `zensical.toml`.
+The browser application uses the **Catppuccin Mocha** dark palette. The documentation site separately uses [Zensical](https://zensical.org/) with the [Catppuccin Zensical](https://pypi.org/project/catppuccin-zensical/) theme. Documentation uses a conventional MkDocs-compatible `docs/` layout and a `mkdocs.yml` compatibility configuration alongside `zensical.toml`.
 
 Because the documentation tools are declared in the default development dependency group, setup is simply:
 
