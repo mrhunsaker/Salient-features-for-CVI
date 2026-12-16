@@ -190,7 +190,7 @@ Documentation sections:
 
 ## Dictionary and provenance
 
-The approved starter dictionary contains shell, train, cat, mug, and elephant. In addition, the JSON now contains an imported candidate bank from the user-supplied `dictionary.md`: 476 source rows consolidated into 417 object candidates with 1,245 candidate feature phrases. Repeated object names and alternate phrasings are consolidated while original feature phrases are retained. These imported candidates are explicitly marked unreviewed and are not exposed to the generator. They must be checked against the actual image and learner's instructional purpose before promotion into the approved `entries` collection. The import is based on the supplied export; it is not independently verified as a complete or verbatim extraction of the original interactive dictionary. The original source metadata continues to record that the Wix site's interactive content was not fully accessible during the earlier extraction.
+The approved starter dictionary contains shell, train, cat, mug, and elephant. In addition, the JSON now contains an imported candidate bank from the user-supplied `dictionary.md`: 476 source rows consolidated into 417 object candidates with 1,245 candidate feature phrases. Repeated object names and alternate phrasings are consolidated while original feature phrases are retained. These imported candidates are explicitly marked unreviewed. They are searchable in the app, but cannot be used by the generator until an educator reviews the object and its features in the **Review dictionary candidates** workflow. The review interface supports editing descriptions, marking features visual-only, approving or rejecting individual features, and approving or rejecting the object. Approval requires two or three approved visual-only features; rejected and pending features are excluded from generation. The import is based on the supplied export; it is not independently verified as a complete or verbatim extraction of the original interactive dictionary. The original source metadata continues to record that the Wix site's interactive content was not fully accessible during the earlier extraction.
 
 Sources and context:
 
@@ -226,7 +226,7 @@ flowchart TD
 | Linux | `$XDG_CONFIG_HOME/SalientFeatures/salient_features.db`, or `~/.config/SalientFeatures/salient_features.db` |
 | macOS | `~/Library/Application Support/SalientFeatures/salient_features.db` |
 
-FTS5 indexes object names, aliases, categories, and feature descriptions. Use **Add new item to dictionary** to submit a required-field form; new records remain review-only until an educator approves them. The JSON import/export controls provide a portable way to move or back up dictionary data. Imports preserve existing local records instead of overwriting them.
+FTS5 indexes object names, aliases, categories, and feature descriptions. Use **Add new item to dictionary** to submit a required-field form. Use **Review dictionary candidates** to search the pending queue, edit object and feature descriptions, mark each feature visual-only, and approve or reject each feature. Approving an object requires every feature to have a final decision and two or three approved features marked visual-only. The generator receives only those approved features. Rejected objects remain stored but leave the pending queue. JSON import/export provides a portable backup and distribution format.
 
 See [the database and dictionary architecture](docs/architecture/feature-data-model.md) for schema, storage, and review details.
 
