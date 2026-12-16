@@ -77,7 +77,7 @@ CairoSVG renders the sanitized SVG to a 2000 × 1400 PNG. A conversion failure a
 
 ### 6. Can the archive be completed?
 
-Each feature contributes an SVG and PNG pair. The manifest is added after all features succeed. The current implementation returns the ZIP only when the complete run finishes; it does not stream partial results.
+The archive contains a clean base object SVG/PNG and one SVG/PNG variant per feature. The preview endpoint returns the base SVG as soon as the job completes; ZIP download is a separate educator action.
 
 ## Prompt assembly
 
@@ -94,7 +94,7 @@ One prompt is assembled per feature. The generation rules in `prompts/generate_i
 
 ## Current limitations
 
-- Each feature variant is a separate model generation. Geometry can drift between variants.
+- The model must still correctly align each trace with the whole-object drawing; structural validation cannot prove semantic accuracy.
 - The app validates basic SVG structure and selected constraints; it does not semantically prove that the correct physical feature was outlined.
 - SVG sanitization is a defense-in-depth measure, not a guarantee that every malicious or malformed document is harmless.
 - A provider may truncate output or return prose instead of SVG.
