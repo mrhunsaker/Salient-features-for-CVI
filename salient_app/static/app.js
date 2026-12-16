@@ -366,9 +366,34 @@
   async function initializeGeneration() {
     const status = el("provider-status");
     try {
-      const response = await fetch("/api/config");
-      if (!response.ok) throw new Error("Could not read local provider configuration.");
-      const config = await response.json();
+      const [configResponse, dictionaryResponse] = await Promise.all([
+        fetch("/api/config"),
+        fetch("/api/dictionary")
+      ]);
+      if (!configResponse.ok || !dictionaryResponse.ok) throw new Error("Could not read local provider configuration or dictionary.");
+      const config = await configResponse.json();
+      const dictionary = await dictionaryResponse.json();
+      (dictionary.entries || []).forEach((entry) => {
+        const existing = objects[entry.id] || {};
+        const paths = new Map((existing.features || []).map(feature => [feature.id, feature.path]));
+        objects[entry.id] = {
+          name: entry.label,
+          note: existing.note || "Review these candidate visual features for the learner and image before instruction.",
+          art: existing.art || "",
+          features: (entry.visual_features || []).map(feature => ({
+            id: feature.id,
+            name: feature.label,
+            path: paths.get(feature.id) || ""
+          }))
+        };
+        if (!el("object-select").querySelector('option[value="' + entry.id + '"]')) {
+          const option = document.createElement("option");
+          option.value = entry.id;
+          option.textContent = entry.label;
+          el("object-select").append(option);
+        }
+      });
+      loadObject(current);
       const select = el("ai-provider");
       if (config.default_provider && [...select.options].some(option => option.value === config.default_provider)) {
         select.value = config.default_provider;
