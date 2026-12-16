@@ -54,6 +54,9 @@ Feature IDs should be stable, lowercase, and hyphen-separated. Changing an ID ch
 
 To promote a candidate, an educator must inspect the actual image, revise each phrase into a specific observable visual description, confirm discriminative and learner-specific value, and add approved records to `entries` with `visual_only: true`. Record provenance and review status. Do not simply copy candidate phrases into `visual_features`.
 
+
+The current import contains **476 source rows**, consolidated into **417 object candidates** and **1,245 candidate feature phrases**. These counts describe the supplied file's records after the import's simple normalization; they do not establish that the source export is complete or authoritative.
+
 ## Entry eligibility
 
 The current generator requires between two and three feature records, and every record must explicitly set `visual_only` to boolean `true`. It does not currently enforce all educational quality criteria programmatically. Human review remains necessary.
