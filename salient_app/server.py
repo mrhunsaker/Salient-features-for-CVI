@@ -15,7 +15,7 @@ from salient_app.generation import GenerationError, generate_feature_zip, get_di
 HOST = "127.0.0.1"
 PORT = 8765
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-ROOT_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
 
 
 class AppHandler(SimpleHTTPRequestHandler):
@@ -37,7 +37,7 @@ class AppHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         route = urlparse(self.path).path
         if route == "/api/config":
-            self._json(200, {"providers": provider_status(), "default_provider": __import__("os").getenv("DEFAULT_AI_PROVIDER", "chatgpt")})
+            self._json(200, {"providers": provider_status(), "default_provider": os.getenv("DEFAULT_AI_PROVIDER", "chatgpt")})
             return
         if route == "/api/dictionary":
             self._json(200, {"entries": get_dictionary_entries()})
