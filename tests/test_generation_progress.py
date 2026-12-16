@@ -35,6 +35,11 @@ class GenerationProgressTests(unittest.TestCase):
         read_json.return_value = self.template
         clean_svg.return_value = self.svg
         events = []
+        def successful_call(provider, prompt, on_request=None):
+            if on_request:
+                on_request()
+            return "<svg>model output</svg>"
+        call_provider.side_effect = successful_call
 
         archive, manifest = generation.generate_feature_zip(
             "test-object", "chatgpt", progress_callback=events.append
@@ -62,6 +67,11 @@ class GenerationProgressTests(unittest.TestCase):
         get_entries.return_value = [self.entry]
         read_json.return_value = self.template
         events = []
+        def failed_call(provider, prompt, on_request=None):
+            if on_request:
+                on_request()
+            raise generation.GenerationError("Provider unavailable")
+        call_provider.side_effect = failed_call
 
         with self.assertRaises(generation.GenerationError):
             generation.generate_feature_zip(
