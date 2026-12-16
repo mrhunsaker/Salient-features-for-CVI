@@ -24,7 +24,7 @@ The complete template is [`.env.example`](https://github.com/mrhunsaker/Salient-
 ```dotenv
 DEFAULT_AI_PROVIDER=ollama
 OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
+OLLAMA_MODEL=qwen2.5-coder:latest
 
 OPENAI_API_KEY=
 OPENROUTER_API_KEY=
