@@ -101,7 +101,7 @@ def _call_provider(provider: str, prompt: str) -> str:
         if not key:
             raise GenerationError("OPENAI_API_KEY is missing from .env.")
         data = _request_json("https://api.openai.com/v1/chat/completions",
-            {"Authorization": f"Bearer {key}"}, {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2})
+            {"Authorization": f"Bearer {key}"}, {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2}, on_request=on_request)
     elif provider == "openrouter":
         key = os.getenv("OPENROUTER_API_KEY")
         if not key:
@@ -115,17 +115,17 @@ def _call_provider(provider: str, prompt: str) -> str:
             raise GenerationError("ANTHROPIC_API_KEY is missing from .env.")
         data = _request_json("https://api.anthropic.com/v1/messages",
             {"x-api-key": key, "anthropic-version": "2023-06-01"},
-            {"model": model, "max_tokens": 7000, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]})
+            {"model": model, "max_tokens": 7000, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]}, on_request=on_request)
     elif provider == "gemini":
         key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         if not key:
             raise GenerationError("GEMINI_API_KEY is missing from .env.")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-        data = _request_json(url, {}, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2, "maxOutputTokens": 7000}})
+        data = _request_json(url, {}, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2, "maxOutputTokens": 7000}}, on_request=on_request)
     else:
         base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
         data = _request_json(base + "/api/chat", {},
-            {"model": model, "stream": False, "messages": [{"role": "user", "content": prompt}], "options": {"temperature": 0.2}})
+            {"model": model, "stream": False, "messages": [{"role": "user", "content": prompt}], "options": {"temperature": 0.2}}, on_request=on_request)
     return _extract_text(provider, data)
 
 
@@ -215,15 +215,16 @@ def generate_feature_zip(object_id: str, provider: str, progress_callback: Calla
         for index, feature in enumerate(features, start=1):
             prompt = _build_prompt(template, entry, feature)
             model = os.getenv(PROVIDERS[provider]["model_env"], PROVIDERS[provider]["default_model"])
-            if progress_callback:
-                progress_callback({
-                    "type": "request_started", "provider": provider, "model": model,
-                    "object_name": entry["label"], "feature_id": feature["id"],
-                    "feature_label": feature["label"], "prompt_chars": len(prompt),
-                    "prompt": prompt,
-                })
+            def report_request_started():
+                if progress_callback:
+                    progress_callback({
+                        "type": "request_started", "provider": provider, "model": model,
+                        "object_name": entry["label"], "feature_id": feature["id"],
+                        "feature_label": feature["label"], "prompt_chars": len(prompt),
+                        "prompt": prompt,
+                    })
             try:
-                raw_svg = _call_provider(provider, prompt)
+                raw_svg = _call_provider(provider, prompt, on_request=report_request_started)
             except Exception as exc:
                 if progress_callback:
                     progress_callback({
