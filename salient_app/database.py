@@ -47,7 +47,8 @@ def _normalize_database_text(db):
     for row in db.execute("SELECT object_id,alias FROM aliases").fetchall():
         lowered = (row["alias"] or "").lower()
         if lowered != row["alias"]:
-            db.execute("UPDATE aliases SET alias=? WHERE object_id=? AND alias=?", (lowered,row["object_id"],row["alias"]))
+            db.execute("INSERT OR IGNORE INTO aliases(object_id,alias) VALUES(?,?)", (row["object_id"],lowered))
+            db.execute("DELETE FROM aliases WHERE object_id=? AND alias=?", (row["object_id"],row["alias"]))
 
 def _insert(db, entry, approved=False):
     label = _lower(entry.get("label") or entry.get("name"))
