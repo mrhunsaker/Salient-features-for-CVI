@@ -4,7 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from dotenv import load_dotenv
-from salient_app.database import add_dictionary_item, database_path, export_dictionary, import_dictionary, initialize_database, get_dictionary_items, search_dictionary
+from salient_app.database import add_dictionary_item, database_path, export_dictionary, import_dictionary, initialize_database, get_dictionary_items, search_dictionary, get_review_queue, save_review_item
 from salient_app.generation import DICTIONARY_PATH, GenerationError, generate_feature_zip, get_dictionary_entries, provider_status
 
 HOST="127.0.0.1"
@@ -38,6 +38,8 @@ class AppHandler(SimpleHTTPRequestHandler):
             self._json(200,{"providers":provider_status(),"default_provider":os.getenv("DEFAULT_AI_PROVIDER","chatgpt")}); return
         if route=="/api/dictionary":
             self._json(200,{"entries":get_dictionary_entries(),"items":get_dictionary_items(),"database_path":str(database_path())}); return
+        if route=="/api/dictionary/review":
+            self._json(200,{"items":get_review_queue()}); return
         if route=="/api/dictionary/search":
             query=parse_qs(urlparse(self.path).query).get("q",[""])[0]
             self._json(200,{"items":search_dictionary(query)}); return
@@ -50,7 +52,7 @@ class AppHandler(SimpleHTTPRequestHandler):
         super().do_GET()
     def do_POST(self):
         route=urlparse(self.path).path
-        if route not in {"/api/generate","/api/dictionary/items","/api/dictionary/import"}:
+        if route not in {"/api/generate","/api/dictionary/items","/api/dictionary/import","/api/dictionary/review"}:
             self._json(404,{"error":"Endpoint not found."}); return
         try:
             if not self._same_origin(): self._json(403,{"error":"Cross-origin requests are not allowed."}); return
@@ -60,6 +62,8 @@ class AppHandler(SimpleHTTPRequestHandler):
                 self._json(201,{"item":add_dictionary_item(payload)}); return
             if route=="/api/dictionary/import":
                 self._json(200,import_dictionary(payload)); return
+            if route=="/api/dictionary/review":
+                self._json(200,{"item":save_review_item(payload)}); return
             archive,_=generate_feature_zip(str(payload.get("object_id","")),str(payload.get("provider","")))
             filename=f"salient-features-{payload.get('object_id','item')}.zip"
             self.send_response(200); self.send_header("Content-Type","application/zip")
