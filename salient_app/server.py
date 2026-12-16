@@ -1,5 +1,5 @@
 from __future__ import annotations
-import argparse, json, os, threading, webbrowser
+import argparse, json, os, sys, threading, webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -10,7 +10,7 @@ from salient_app.generation import DICTIONARY_PATH, GenerationError, generate_fe
 HOST="127.0.0.1"
 PORT=8765
 STATIC_DIR=Path(__file__).resolve().parent/"static"
-ROOT_DIR=Path(__file__).resolve().parent.parent
+ROOT_DIR=Path(sys.executable).resolve().parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parent.parent
 
 class AppHandler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(STATIC_DIR),**kwargs)
