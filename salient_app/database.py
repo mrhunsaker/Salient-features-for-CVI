@@ -50,13 +50,14 @@ def _insert(db, entry, approved=False):
     for i,f in enumerate(feats if isinstance(feats,list) else [],1):
         if not isinstance(f,dict) or not str(f.get("label") or "").strip(): continue
         visual=f.get("visual_only")
+        feature_review_status = str(f.get("review_status") or ("approved" if approved else "unreviewed"))
+        eligible = approved and visual is True and feature_review_status == "approved"
         db.execute("""INSERT OR IGNORE INTO features
             (id,object_id,label,description,visual_only,review_status,source_text,approved_for_generation)
             VALUES(?,?,?,?,?,?,?,?)""",
             (str(f.get("id") or f"{oid}-feature-{i}"),oid,str(f["label"]).strip(),
              str(f.get("description") or ""),None if visual is None else int(bool(visual)),
-             str(f.get("review_status") or ("approved" if approved else "unreviewed")),
-             str(f.get("source_text") or ""),int(approved and visual is True)))
+             feature_review_status, str(f.get("source_text") or ""), int(eligible)))
     for alias in entry.get("aliases",[]):
         if str(alias).strip(): db.execute("INSERT OR IGNORE INTO aliases VALUES(?,?)",(oid,str(alias).strip()))
 
@@ -124,7 +125,113 @@ def get_dictionary_items():
         return [_item(db,oid) for oid in ids]
 
 def get_approved_entries():
-    return [x for x in get_dictionary_items() if x["approved"]]
+    entries = []
+    for item in get_dictionary_items():
+        if not item["approved"]:
+            continue
+        item["visual_features"] = [
+            feature for feature in item["visual_features"]
+            if feature["approved_for_generation"] and feature["visual_only"] is True
+        ]
+        if 2 <= len(item["visual_features"]) <= 3:
+            entries.append(item)
+    return entries
+
+def get_review_queue():
+    initialize_database()
+    with _connect() as db:
+        ids = [row[0] for row in db.execute(
+            "SELECT id FROM objects WHERE is_approved=0 AND review_status!='rejected' ORDER BY created_at"
+        )]
+        return [_item(db, oid) for oid in ids]
+
+def save_review_item(payload):
+    if not isinstance(payload, dict):
+        raise ValueError("Review submission must be an object.")
+    oid = str(payload.get("item_id") or "").strip()
+    action = str(payload.get("action") or "save").strip()
+    if action not in {"save", "approve", "reject"}:
+        raise ValueError("Unknown review action.")
+    label = str(payload.get("label") or "").strip()
+    category = str(payload.get("category") or "").strip()
+    description = str(payload.get("description") or "").strip()
+    source_note = str(payload.get("source_note") or "").strip()
+    if action != "reject" and not all((label, category, description, source_note)):
+        raise ValueError("Complete the object name, category, description, and source fields.")
+    if len(label) > 100 or len(category) > 80 or len(description) > 1200 or len(source_note) > 500:
+        raise ValueError("A review field exceeds its length limit.")
+    features = payload.get("features", [])
+    if not isinstance(features, list) or len(features) > 20:
+        raise ValueError("The review must contain no more than 20 feature records.")
+    initialize_database()
+    with _connect() as db:
+        obj = db.execute("SELECT id,review_status,status FROM objects WHERE id=?", (oid,)).fetchone()
+        if not obj:
+            raise ValueError("Dictionary candidate was not found.")
+        if obj["review_status"] == "rejected":
+            raise ValueError("This dictionary item was rejected and is no longer in the review queue.")
+        existing = {row["id"] for row in db.execute("SELECT id FROM features WHERE object_id=?", (oid,))}
+        submitted = set()
+        normalized = []
+        for feature in features:
+            if not isinstance(feature, dict):
+                raise ValueError("Each feature review must be an object.")
+            fid = str(feature.get("id") or "").strip()
+            feature_label = str(feature.get("label") or "").strip()
+            feature_description = str(feature.get("description") or "").strip()
+            decision = str(feature.get("decision") or "pending").strip()
+            visual_only = feature.get("visual_only") is True
+            if decision not in {"pending", "approved", "rejected"}:
+                raise ValueError("Feature decisions must be pending, approved, or rejected.")
+            if not feature_label or not feature_description or len(feature_label) > 120 or len(feature_description) > 600:
+                raise ValueError("Every feature needs a name and a description within the field limits.")
+            if fid and fid not in existing:
+                raise ValueError("A submitted feature does not belong to this dictionary item.")
+            if not fid:
+                fid = f"{oid}-feature-{len(normalized)+1}"
+                suffix = 2
+                base_id = fid
+                while db.execute("SELECT 1 FROM features WHERE id=?", (fid,)).fetchone():
+                    fid = f"{base_id}-{suffix}"
+                    suffix += 1
+            if fid in submitted:
+                raise ValueError("A feature was submitted more than once.")
+            submitted.add(fid)
+            normalized.append((fid, feature_label, feature_description, visual_only, decision))
+        if action == "approve":
+            if not existing.issubset(submitted):
+                raise ValueError("Review every existing feature before approving the object.")
+            approved = [f for f in normalized if f[4] == "approved"]
+            pending = [f for f in normalized if f[4] == "pending"]
+            if pending:
+                raise ValueError("Resolve every feature as approved or rejected before approving the object.")
+            if not 2 <= len(approved) <= 3:
+                raise ValueError("Approve two or three visual features for generation.")
+            if any(not f[3] for f in approved):
+                raise ValueError("Every feature approved for generation must be marked visual-only.")
+        now = _now()
+        if action == "reject":
+            db.execute("UPDATE objects SET is_approved=0,status='rejected',review_status='rejected',updated_at=? WHERE id=?", (now, oid))
+            db.execute("UPDATE features SET approved_for_generation=0,review_status='rejected' WHERE object_id=?", (oid,))
+        else:
+            db.execute("""UPDATE objects SET label=?,category=?,description=?,source_note=?,
+                is_approved=?,status=?,review_status=?,updated_at=? WHERE id=?""",
+                (label, category, description, source_note, int(action == "approve"),
+                 "educator_approved" if action == "approve" else (obj["status"] if obj["status"] not in {"rejected", "educator_approved"} else "candidate"),
+                 "approved" if action == "approve" else "needs_educator_review", now, oid))
+            for fid, feature_label, feature_description, visual_only, decision in normalized:
+                approved_for_generation = int(action == "approve" and decision == "approved" and visual_only)
+                db.execute("""INSERT INTO features(id,object_id,label,description,visual_only,review_status,source_text,approved_for_generation)
+                    VALUES(?,?,?,?,?,?,?,?)
+                    ON CONFLICT(id) DO UPDATE SET label=excluded.label,description=excluded.description,
+                    visual_only=excluded.visual_only,review_status=excluded.review_status,
+                    approved_for_generation=excluded.approved_for_generation""",
+                    (fid, oid, feature_label, feature_description, int(visual_only), decision,
+                     feature_description, approved_for_generation))
+            if action == "approve":
+                db.execute("UPDATE features SET approved_for_generation=0 WHERE object_id=? AND review_status!='approved'", (oid,))
+        _reindex(db)
+        return _item(db, oid)
 
 def search_dictionary(query,limit=100):
     initialize_database()

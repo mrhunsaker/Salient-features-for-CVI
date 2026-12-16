@@ -64,7 +64,8 @@
   const activeStroke = el("active-stroke");
   let current = "shell";
   let customImage = null;
-  let customName = "";\n  let customOutlineColor = RED;
+  let customName = "";
+  let customOutlineColor = RED;
   let features = [];
   let drawing = false;
   let points = [];
@@ -326,6 +327,212 @@
       status.textContent="Saved "+item.label+" as a review-only candidate. It is searchable but not generation-approved.";
     }catch(error){status.textContent=error.message;}
   });
+
+  // Educator review workflow. The server is authoritative for every approval rule.
+  const reviewDialog = el("review-items-dialog");
+  let reviewQueue = [];
+  let activeReviewItem = null;
+
+  function renderReviewFeatures(featureRecords) {
+    const container = el("review-feature-list");
+    container.replaceChildren();
+    featureRecords.forEach((feature, index) => {
+      const card = document.createElement("fieldset");
+      card.className = "review-feature-card";
+      const legend = document.createElement("legend");
+      legend.textContent = "Feature " + (index + 1);
+      const nameLabel = document.createElement("label");
+      nameLabel.textContent = "Feature name";
+      const name = document.createElement("input");
+      name.type = "text"; name.maxLength = 120; name.required = true;
+      name.id = "review-feature-" + index + "-name"; nameLabel.htmlFor = name.id;
+      name.className = "review-feature-name"; name.value = feature.label || "";
+      const descriptionLabel = document.createElement("label");
+      descriptionLabel.textContent = "Observable visual description";
+      const description = document.createElement("textarea");
+      description.rows = 2; description.maxLength = 600; description.required = true;
+      description.id = "review-feature-" + index + "-description"; descriptionLabel.htmlFor = description.id;
+      description.className = "review-feature-description"; description.value = feature.description || feature.label || "";
+      const visualLabel = document.createElement("label");
+      visualLabel.className = "review-visual-label";
+      const visual = document.createElement("input");
+      visual.type = "checkbox"; visual.id = "review-feature-" + index + "-visual"; visual.className = "review-feature-visual";
+      visual.checked = feature.visual_only === true;
+      visualLabel.htmlFor = visual.id;
+      visualLabel.append(visual, document.createTextNode(" This feature is visual-only"));
+      const decisionLabel = document.createElement("label");
+      decisionLabel.textContent = "Educator decision";
+      const decision = document.createElement("select");
+      decision.id = "review-feature-" + index + "-decision"; decisionLabel.htmlFor = decision.id;
+      decision.className = "review-feature-decision";
+      [["pending","Pending"],["approved","Approve"],["rejected","Reject"]].forEach(([value,text])=>{
+        const option=document.createElement("option"); option.value=value; option.textContent=text; decision.append(option);
+      });
+      decision.value = ["pending","approved","rejected"].includes(feature.review_status) ? feature.review_status : "pending";
+      card.dataset.featureId = feature.id || "";
+      card.append(legend,nameLabel,name,descriptionLabel,description,visualLabel,decisionLabel,decision);
+      container.append(card);
+    });
+  }
+
+  function showReviewItem(item) {
+    activeReviewItem = item || null;
+    const fields = ["review-item-label","review-item-category","review-item-description","review-item-source"];
+    if (!item) {
+      fields.forEach(id=>{el(id).value="";});
+      el("review-feature-list").replaceChildren();
+      return;
+    }
+    el("review-item-label").value = item.label || "";
+    el("review-item-category").value = item.category || "";
+    el("review-item-description").value = item.description || "";
+    el("review-item-source").value = item.source_note || "";
+    renderReviewFeatures(item.visual_features || []);
+  }
+
+  function renderReviewQueueOptions(selectedId) {
+    const select=el("review-item-select");
+    const query=el("review-queue-search").value.trim().toLocaleLowerCase();
+    const matches=reviewQueue.filter(item=>{
+      const text=[item.label,item.category,item.description,...(item.aliases||[]),
+        ...(item.visual_features||[]).flatMap(feature=>[feature.label,feature.description])]
+        .join(" ").toLocaleLowerCase();
+      return !query || text.includes(query);
+    });
+    select.replaceChildren();
+    matches.forEach(item=>{
+      const option=document.createElement("option"); option.value=item.id;
+      option.textContent=item.label+" · "+(item.visual_features||[]).length+" feature(s)";
+      select.append(option);
+    });
+    if(!matches.length) {
+      const option=document.createElement("option"); option.value=""; option.textContent="No candidates match this filter";
+      select.append(option); return;
+    }
+    select.value=matches.some(item=>item.id===selectedId)?selectedId:matches[0].id;
+  }
+
+  async function loadReviewQueue(selectedId) {
+    const status = el("review-queue-status");
+    status.textContent = "Loading candidates awaiting review…";
+    try {
+      const response = await fetch("/api/dictionary/review");
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not load review candidates.");
+      reviewQueue = result.items || [];
+      if (!reviewQueue.length) {
+        showReviewItem(null);
+        renderReviewQueueOptions("");
+        status.textContent="There are no candidates awaiting review.";
+        return;
+      }
+      const next = reviewQueue.find(item=>item.id===selectedId) || reviewQueue[0];
+      renderReviewQueueOptions(next.id);
+      showReviewItem(reviewQueue.find(item=>item.id===el("review-item-select").value));
+      status.textContent=reviewQueue.length+" candidate(s) awaiting educator review.";
+    } catch(error) {
+      status.textContent=error.message;
+    }
+  }
+
+  el("open-review-items").addEventListener("click", async ()=>{
+    reviewDialog.showModal();
+    await loadReviewQueue();
+  });
+  el("close-review-items").addEventListener("click",()=>reviewDialog.close());
+  el("review-queue-search").addEventListener("input",()=>{
+    const selected=el("review-item-select").value;
+    renderReviewQueueOptions(selected);
+    showReviewItem(reviewQueue.find(item=>item.id===el("review-item-select").value));
+  });
+  el("review-item-select").addEventListener("change",()=>{
+    showReviewItem(reviewQueue.find(item=>item.id===el("review-item-select").value));
+  });
+  el("add-review-feature").addEventListener("click",()=>{
+    const features = [...el("review-feature-list").querySelectorAll(".review-feature-card")].map(card=>({
+      id:card.dataset.featureId,
+      label:card.querySelector(".review-feature-name").value,
+      description:card.querySelector(".review-feature-description").value,
+      visual_only:card.querySelector(".review-feature-visual").checked,
+      review_status:card.querySelector(".review-feature-decision").value
+    }));
+    features.push({id:"",label:"",description:"",visual_only:false,review_status:"pending"});
+    renderReviewFeatures(features);
+  });
+
+  el("review-items-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if (!activeReviewItem) return;
+    const action=event.submitter?.dataset.reviewAction || "save";
+    if (action==="reject" && !window.confirm("Reject this dictionary item? It will remain stored but will leave the pending review queue.")) return;
+    const features=[...el("review-feature-list").querySelectorAll(".review-feature-card")].map(card=>({
+      id:card.dataset.featureId,
+      label:card.querySelector(".review-feature-name").value.trim(),
+      description:card.querySelector(".review-feature-description").value.trim(),
+      visual_only:card.querySelector(".review-feature-visual").checked,
+      decision:card.querySelector(".review-feature-decision").value
+    }));
+    const payload={
+      item_id:activeReviewItem.id,action,
+      label:el("review-item-label").value.trim(),
+      category:el("review-item-category").value.trim(),
+      description:el("review-item-description").value.trim(),
+      source_note:el("review-item-source").value.trim(),
+      features
+    };
+    const status=el("review-queue-status");
+    const submitButtons=[...el("review-items-form").querySelectorAll('button[type="submit"]')];
+    submitButtons.forEach(button=>button.disabled=true);
+    status.textContent=action==="approve"?"Validating educator approval…":"Saving review decision…";
+    try {
+      const response=await fetch("/api/dictionary/review",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)
+      });
+      const result=await response.json();
+      if(!response.ok) throw new Error(result.error || "Could not save review decision.");
+      if(action==="save") {
+        status.textContent="Review edits saved. This item is still excluded from image generation.";
+        await loadReviewQueue(result.item.id);
+      } else {
+        status.textContent=action==="approve"
+          ?"Approved "+result.item.label+" for generation."
+          :"Rejected "+result.item.label+". The record remains in the local dictionary.";
+        await loadReviewQueue();
+        // Refresh the selector and ensure the approved item is now generation eligible.
+        await refreshDictionaryAfterReview();
+      }
+    } catch(error) {
+      status.textContent=error.message;
+    } finally {
+      submitButtons.forEach(button=>button.disabled=false);
+    }
+  });
+
+  async function refreshDictionaryAfterReview() {
+    try {
+      const response=await fetch("/api/dictionary");
+      const dictionary=await response.json();
+      if(!response.ok) return;
+      const select=el("object-select");
+      select.replaceChildren();
+      (dictionary.items||[]).forEach(item=>{
+        const option=document.createElement("option"); option.value=item.id;
+        option.textContent=item.label+(item.approved?"":" (review required)");
+        select.append(option);
+        const existing=objects[item.id]||{};
+        objects[item.id]={
+          name:item.label,
+          note:item.approved?"Educator-approved dictionary entry.":"Review-only candidate.",
+          art:existing.art||"",approved:Boolean(item.approved),
+          features:(item.visual_features||[]).filter(f=>item.approved?f.approved_for_generation:true)
+            .map(f=>({id:f.id,name:f.label,path:""}))
+        };
+      });
+      if(current && objects[current]) select.value=current;
+      if(objects[current]) loadObject(current);
+    } catch (_) {}
+  }
+
   el("export-dictionary").addEventListener("click",()=>{
     const link=document.createElement("a"); link.href="/api/dictionary/export";
     link.download="salient_features_dictionary.json"; document.body.append(link); link.click(); link.remove();

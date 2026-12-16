@@ -39,6 +39,7 @@
           <select id="object-select"><option value="shell">Shell</option></select>
           <div class="dictionary-actions">
             <button id="open-add-item" class="button primary" type="button">Add new item to dictionary</button>
+            <button id="open-review-items" class="button secondary" type="button">Review dictionary candidates</button>
             <button id="export-dictionary" class="button secondary" type="button">Export dictionary JSON</button>
             <label class="button secondary import-button" for="import-dictionary">Import dictionary JSON</label>
             <input id="import-dictionary" type="file" accept="application/json,.json" hidden>
@@ -128,6 +129,32 @@
       </section>
     </div>
   </main>
+  <dialog id="review-items-dialog" aria-labelledby="review-items-title">
+    <form id="review-items-form">
+      <h2 id="review-items-title">Educator review: dictionary candidates</h2>
+      <p class="hint">Review the object description and each feature against the actual image. Approving an object requires two or three approved features, each explicitly marked visual-only. Rejected features remain in the record but are excluded from generation.</p>
+      <label for="review-queue-search">Filter review candidates</label><input id="review-queue-search" type="search" maxlength="120" placeholder="Search candidate names, categories, or features">
+      <label for="review-item-select">Candidate awaiting review</label>
+      <select id="review-item-select"><option value="">Loading candidates…</option></select>
+      <p id="review-queue-status" class="hint" role="status" aria-live="polite"></p>
+      <fieldset class="review-object-fields">
+        <legend>Object record</legend>
+        <label for="review-item-label">Object name</label><input id="review-item-label" type="text" maxlength="100">
+        <label for="review-item-category">Category</label><input id="review-item-category" type="text" maxlength="80">
+        <label for="review-item-description">Object description</label><textarea id="review-item-description" rows="3" maxlength="1200"></textarea>
+        <label for="review-item-source">Source / provenance</label><input id="review-item-source" type="text" maxlength="500">
+      </fieldset>
+      <div class="review-feature-heading"><h3>Feature decisions</h3><button id="add-review-feature" class="button secondary" type="button">Add feature</button></div>
+      <div id="review-feature-list" class="review-feature-list"></div>
+      <p class="hint">For each feature, edit its name and observable visual description, mark whether it is visual-only, then choose Pending, Approve, or Reject. A feature must be approved and visual-only to be eligible for generation.</p>
+      <div class="dialog-actions">
+        <button class="button secondary" type="submit" data-review-action="save">Save review edits</button>
+        <button class="button primary" type="submit" data-review-action="approve">Approve object for generation</button>
+        <button class="button secondary" type="submit" data-review-action="reject" formnovalidate>Reject object</button>
+        <button id="close-review-items" class="button secondary" type="button">Close</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="add-item-dialog" aria-labelledby="add-item-title">
     <form id="add-item-form">
       <h2 id="add-item-title">Add new item to dictionary</h2>

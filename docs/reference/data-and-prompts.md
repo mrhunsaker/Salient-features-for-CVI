@@ -2,7 +2,7 @@
 
 ## Dictionary
 
-SQLite is the runtime source of truth for object entries, aliases, features, and review status. The bundled `data/salient_features_dictionary.json` seeds a new local database and remains the portable import/export format. FTS5 searches names, aliases, categories, and feature descriptions. The object selector can find approved and candidate records; the generator receives only educator-approved records. See [Dictionary and feature data model](../architecture/feature-data-model.md).
+SQLite is the runtime source of truth for object entries, aliases, features, and review status. The bundled `data/salient_features_dictionary.json` seeds a new local database and remains the portable import/export format. FTS5 searches names, aliases, categories, and feature descriptions. The object selector and search can find approved and candidate records. The educator review queue supports editing object/feature descriptions, marking features visual-only, and approving or rejecting features. Object approval requires two or three approved visual-only features. The generator receives only those explicitly approved features. See [Dictionary and feature data model](../architecture/feature-data-model.md).
 
 ## Image prompt
 
