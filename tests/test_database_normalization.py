@@ -56,6 +56,63 @@ class DictionaryNormalizationTests(unittest.TestCase):
                 self.assertEqual(tuple(item), ("mixed object", "home", "a useful object"))
                 self.assertEqual(tuple(feature), ("round top", "a round top"))
 
+    def test_approved_seed_promotes_existing_imported_candidate_in_place(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = root / "seed.json"
+            database = root / "dictionary.sqlite3"
+            candidate = {
+                "candidate_entries": [{
+                    "id": "candidate-cup",
+                    "label": "cup",
+                    "status": "source_dictionary_candidate",
+                    "review_status": "needs_educator_review",
+                    "source": "user_supplied_cvi_salient_features_dictionary",
+                    "candidate_features": [{
+                        "id": "cup-feature-01",
+                        "label": "handle",
+                        "source_text": "handle",
+                        "visual_only": None,
+                        "review_status": "unreviewed"
+                    }]
+                }]
+            }
+            seed.write_text(__import__("json").dumps(candidate), encoding="utf-8")
+            initialize_database(seed, database)
+
+            approved = {
+                "entries": [{
+                    "id": "candidate-cup",
+                    "label": "cup",
+                    "category": "food and drink",
+                    "description": "a food and drink item with a visible handle.",
+                    "status": "approved_user_import",
+                    "review_status": "approved",
+                    "source_dataset": "user_supplied_cvi_salient_features_dictionary",
+                    "source_note": "owner-supplied dictionary.md import.",
+                    "visual_features": [{
+                        "id": "cup-feature-01",
+                        "label": "handle",
+                        "description": "a visible handle attached to the cup.",
+                        "visual_only": True,
+                        "review_status": "approved",
+                        "source_text": "handle"
+                    }]
+                }]
+            }
+            seed.write_text(__import__("json").dumps(approved), encoding="utf-8")
+            initialize_database(seed, database)
+
+            with _connect(database) as db:
+                objects = db.execute("SELECT id,label,category,is_approved,review_status,source_dataset FROM objects").fetchall()
+                feature = db.execute("SELECT label,visual_only,review_status,approved_for_generation FROM features").fetchone()
+                self.assertEqual(len(objects), 1)
+                self.assertEqual(tuple(objects[0]), (
+                    "candidate-cup", "cup", "food and drink", 1, "approved",
+                    "user_supplied_cvi_salient_features_dictionary"
+                ))
+                self.assertEqual(tuple(feature), ("handle", 1, "approved", 1))
+
 
 if __name__ == "__main__":
     unittest.main()
