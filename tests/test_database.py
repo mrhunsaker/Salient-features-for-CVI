@@ -49,6 +49,27 @@ class DictionaryDatabaseTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in alias_results], ["car"])
         self.assertEqual([item["id"] for item in feature_results], ["mug"])
 
+    def test_approved_dictionary_entry_keeps_all_features_for_generation(self):
+        features = [
+            {"id": f"bus-feature-{index}", "label": f"Visible feature {index}",
+             "description": f"Description {index}.", "visual_only": index % 2 == 0}
+            for index in range(1, 7)
+        ]
+        self.seed.write_text(json.dumps({
+            "entries": [{
+                "id": "school-bus", "label": "School Bus", "category": "Vehicles",
+                "visual_features": features
+            }],
+            "candidate_entries": []
+        }), encoding="utf-8")
+        database.initialize_database(self.seed)
+
+        approved = next(item for item in database.get_approved_entries()
+                        if item["id"] == "school-bus")
+        self.assertEqual(len(approved["visual_features"]), 6)
+        self.assertTrue(all(feature["approved_for_generation"]
+                            for feature in approved["visual_features"]))
+
     def test_candidate_submission_is_searchable_but_not_approved(self):
         item = database.add_dictionary_item({
             "label": "Garden Trowel",
