@@ -695,6 +695,64 @@
     }
   }
 
+  function appendGenerationEvent(event) {
+    const list = el("llm-activity-log");
+    const item = document.createElement("li");
+    item.className = "activity-event";
+    const heading = document.createElement("strong");
+    const detail = document.createElement("span");
+    const providerName = ({chatgpt:"OpenAI",openrouter:"OpenRouter",claude:"Claude",gemini:"Gemini",ollama:"Ollama"})[event.provider] || event.provider || "Provider";
+    if (event.type === "request_started") {
+      item.classList.add("event-pending");
+      heading.textContent = "Request initiated";
+      detail.textContent = providerName + " · " + event.model + " · " + event.feature_label + " · " + event.prompt_chars.toLocaleString() + " prompt characters";
+      const promptDetails = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "View exact prompt sent";
+      const prompt = document.createElement("pre");
+      prompt.textContent = event.prompt || "";
+      promptDetails.append(summary, prompt);
+      item.append(heading, detail, promptDetails);
+    } else if (event.type === "response_received") {
+      item.classList.add("event-success");
+      heading.textContent = "Provider response received";
+      detail.textContent = providerName + " · " + event.model + " · " + event.feature_label + " · " + event.response_chars.toLocaleString() + " response characters";
+      item.append(heading, detail);
+    } else if (event.type === "request_failed") {
+      item.classList.add("event-error");
+      heading.textContent = "Provider request failed";
+      detail.textContent = providerName + " · " + event.model + " · " + event.feature_label + " · " + event.error;
+      item.append(heading, detail);
+    } else if (event.type === "variant_complete") {
+      item.classList.add("event-success");
+      heading.textContent = "Feature image prepared";
+      detail.textContent = event.feature_label + " · SVG and PNG created";
+      item.append(heading, detail);
+    } else {
+      heading.textContent = "Generation update";
+      detail.textContent = event.type || "Update";
+      item.append(heading, detail);
+    }
+    list.append(item);
+    item.scrollIntoView({block:"nearest"});
+  }
+
+  async function monitorGenerationJob(jobId) {
+    let lastSequence = 0;
+    while (true) {
+      const response = await fetch("/api/generate/status?job_id=" + encodeURIComponent(jobId));
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not read generation status.");
+      (result.events || []).filter(event => event.sequence > lastSequence).forEach(event => {
+        appendGenerationEvent(event);
+        lastSequence = Math.max(lastSequence, event.sequence);
+      });
+      if (result.state === "failed") throw new Error(result.error || "The provider request failed.");
+      if (result.state === "complete") return result;
+      await new Promise(resolve => window.setTimeout(resolve, 700));
+    }
+  }
+
   el("generate-stimuli").addEventListener("click", async () => {
     const button = el("generate-stimuli");
     const provider = el("ai-provider").value;
@@ -705,19 +763,23 @@
     }
     button.disabled = true;
     button.textContent = "Generating feature images…";
-    setPreviewStatus("Sending " + objects[objectId].name + " and its approved visual features to " + provider + ". This may take several minutes.");
+    el("llm-activity-log").replaceChildren();
+    el("llm-activity-status").textContent = "Starting generation job. The activity log will confirm each provider request and response.";
+    setPreviewStatus("Preparing approved feature prompts for " + provider + ".");
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ object_id: objectId, provider })
       });
-      if (!response.ok) {
-        let message = "Image generation failed.";
-        try { message = (await response.json()).error || message; } catch (_) {}
-        throw new Error(message);
-      }
-      const archive = await response.blob();
+      const started = await response.json();
+      if (!response.ok) throw new Error(started.error || "Could not start image generation.");
+      el("llm-activity-status").textContent = "Generation job " + started.job_id.slice(0, 8) + " · waiting for provider activity…";
+      const result = await monitorGenerationJob(started.job_id);
+      el("llm-activity-status").textContent = "Complete · " + (result.manifest?.variants?.length || 0) + " feature image(s) generated. Provider requests and responses are listed above.";
+      const downloadResponse = await fetch("/api/generate/download?job_id=" + encodeURIComponent(started.job_id));
+      if (!downloadResponse.ok) throw new Error("Images were generated, but the ZIP download could not be retrieved.");
+      const archive = await downloadResponse.blob();
       const url = URL.createObjectURL(archive);
       const link = document.createElement("a");
       link.href = url;
@@ -728,6 +790,7 @@
       URL.revokeObjectURL(url);
       setPreviewStatus("Generated and downloaded the SVG + PNG feature-image ZIP for " + objects[objectId].name + ".");
     } catch (error) {
+      el("llm-activity-status").textContent = "Generation failed · " + error.message;
       setPreviewStatus("Generation error: " + error.message);
     } finally {
       button.disabled = false;
