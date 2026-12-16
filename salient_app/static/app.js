@@ -423,7 +423,7 @@
       }
       const next = reviewQueue.find(item=>item.id===selectedId) || reviewQueue[0];
       renderReviewQueueOptions(next.id);
-      showReviewItem(next);
+      showReviewItem(reviewQueue.find(item=>item.id===el("review-item-select").value));
       status.textContent=reviewQueue.length+" candidate(s) awaiting educator review.";
     } catch(error) {
       status.textContent=error.message;
