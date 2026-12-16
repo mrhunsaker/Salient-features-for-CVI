@@ -139,6 +139,36 @@ class DictionaryDatabaseTests(unittest.TestCase):
         self.assertFalse(rejected["approved"])
         self.assertNotIn(candidate["id"], [item["id"] for item in database.get_review_queue()])
 
+    def test_json_round_trip_does_not_reapprove_rejected_features(self):
+        candidate = database.add_dictionary_item({
+            "label": "Garden Spade", "category": "Tools",
+            "description": "A hand tool with a flat blade.",
+            "source_note": "Educator submission",
+            "features": ["Flat blade", "Long handle", "D-shaped grip"]
+        })
+        database.save_review_item({
+            "item_id": candidate["id"], "action": "approve",
+            "label": candidate["label"], "category": candidate["category"],
+            "description": candidate["description"], "source_note": candidate["source_note"],
+            "features": [
+                {"id": candidate["visual_features"][0]["id"], "label": "Flat blade",
+                 "description": "A broad, flat blade with a straight edge.", "visual_only": True, "decision": "approved"},
+                {"id": candidate["visual_features"][1]["id"], "label": "Long handle",
+                 "description": "A long narrow handle extending from the blade.", "visual_only": True, "decision": "approved"},
+                {"id": candidate["visual_features"][2]["id"], "label": "D-shaped grip",
+                 "description": "A D-shaped grip at the end of the handle.", "visual_only": True, "decision": "rejected"}
+            ]
+        })
+        exported = next(item for item in database.export_dictionary()["entries"] if item["id"] == candidate["id"])
+        other_path = self.root / "round-trip.db"
+        database.initialize_database(path=other_path)
+        with database._connect(other_path) as imported_db:
+            database._insert(imported_db, exported, True)
+            database._reindex(imported_db)
+            restored = database._item(imported_db, candidate["id"])
+        eligible = [feature["approved_for_generation"] for feature in restored["visual_features"]]
+        self.assertEqual(eligible, [True, True, False])
+
 
 if __name__ == "__main__":
     unittest.main()
