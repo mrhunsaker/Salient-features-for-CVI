@@ -47,7 +47,9 @@ The database is stored outside the executable bundle and PyInstaller extraction 
 
 ### Search, add, import, and export
 
-SQLite FTS5 indexes object names, aliases, categories, and feature descriptions. The dictionary search endpoint queries this index and returns both approved entries and review-only candidates. The **Add new item to dictionary** form requires an object name, category, description, source/provenance, and at least one candidate feature description. New submissions are saved as unapproved candidates; they do not become generation-eligible automatically.
+SQLite FTS5 indexes object names, aliases, categories, and feature descriptions. The dictionary search endpoint queries this index and returns approved entries and review-only candidates. The **Add new item to dictionary** form requires an object name, category, description, source/provenance, and at least one candidate feature description. New submissions are saved as unapproved candidates. The **Review dictionary candidates** interface provides a searchable queue where educators can edit the object name, category, description, and provenance; edit each feature name and observable description; mark a feature visual-only; and assign a pending, approved, or rejected decision.
+
+An object can be approved for generation only when every feature has a final decision, two or three features are approved, and every approved feature is explicitly marked visual-only. Pending and rejected features are retained in the database but are not passed to the generator. Rejecting an object marks it rejected and removes it from the pending queue without deleting its provenance. The generator independently filters for approved objects and approved visual-only features, so UI state alone cannot grant generation access.
 
 The **Export dictionary JSON** action exports approved entries and candidates. **Import dictionary JSON** adds records whose identifiers are not already present and preserves existing local records rather than overwriting educator edits. Keep exported JSON backups in a separate safe location.
 
@@ -87,16 +89,16 @@ Feature IDs should be stable, lowercase, and hyphen-separated. Changing an ID ch
 
 ## Imported candidate entries
 
-`candidate_entries` stores the user-supplied dictionary export without treating every row as approved instructional content. Repeated object names are consolidated; alternate spellings are kept in `aliases`; original feature phrases are kept in `source_variants`; and split phrases are stored as `candidate_features` with `review_status: unreviewed` and `visual_only: null`. These are editorial candidates only. The current server loads only `entries` for the object selector and generation endpoint, so candidate records cannot be generated directly.
+`candidate_entries` stores the user-supplied dictionary export without treating every row as approved instructional content. Repeated object names are consolidated; alternate spellings are kept in `aliases`; original feature phrases are kept in `source_variants`; and split phrases are stored as `candidate_features` with `review_status: unreviewed` and `visual_only: null`. These are editorial candidates only. Candidate records are searchable and visible in the review queue, but they cannot be generated directly. Only an object explicitly approved through the educator review workflow, with two or three approved visual-only features, is returned to the generation pipeline.
 
-To promote a candidate, an educator must inspect the actual image, revise each phrase into a specific observable visual description, confirm discriminative and learner-specific value, and add approved records to `entries` with `visual_only: true`. Record provenance and review status. Do not simply copy candidate phrases into `visual_features`.
+To promote a candidate, an educator must inspect the actual image, revise each selected phrase into a specific observable visual description, confirm discriminative and learner-specific value, set `visual_only: true`, and approve two or three features in the review interface. Features rejected or left pending are not passed to generation. Do not simply approve imported phrases without inspection.
 
 
 The current import contains **476 source rows**, consolidated into **417 object candidates** and **1,245 candidate feature phrases**. These counts describe the supplied file's records after the import's simple normalization; they do not establish that the source export is complete or authoritative.
 
 ## Entry eligibility
 
-The current generator requires between two and three feature records, and every record must explicitly set `visual_only` to boolean `true`. It does not currently enforce all educational quality criteria programmatically. Human review remains necessary.
+The generator requires an approved object with two or three feature records. The database query and generation validation both require `approved_for_generation` and `visual_only: true`. The educator workflow enforces the review state, but it cannot determine whether a description is pedagogically appropriate; human review against the actual image and learner's instructional goal remains necessary.
 
 ## Provenance status
 
