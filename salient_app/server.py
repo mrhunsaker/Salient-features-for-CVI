@@ -1,5 +1,5 @@
 from __future__ import annotations
-import argparse, json, os, sys, threading, webbrowser, uuid
+import argparse, json, os, sys, threading, webbrowser, uuid, io, zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -77,6 +77,19 @@ class AppHandler(SimpleHTTPRequestHandler):
                     self._json(404,{"error":"Generation job not found."}); return
                 events=[event for event in job["events"] if event["sequence"]>after]
                 self._json(200,{"job_id":job_id,"state":job["state"],"events":events,"error":job["error"],"manifest":job["manifest"]}); return
+        if route=="/api/generate/preview":
+            job_id=parse_qs(urlparse(self.path).query).get("job_id",[""])[0]
+            with GENERATION_JOBS_LOCK:
+                job=GENERATION_JOBS.get(job_id)
+                if job is None:
+                    self._json(404,{"error":"Generation job not found."}); return
+                if job["state"]!="complete":
+                    self._json(409,{"error":"The generated object preview is not ready yet."}); return
+                archive=job["archive"]
+                manifest=job["manifest"]
+            with zipfile.ZipFile(io.BytesIO(archive),"r") as bundle:
+                svg=bundle.read(manifest["base_svg"]).decode("utf-8")
+            self._json(200,{"svg":svg,"manifest":manifest}); return
         if route=="/api/generate/download":
             job_id=parse_qs(urlparse(self.path).query).get("job_id",[""])[0]
             with GENERATION_JOBS_LOCK:
