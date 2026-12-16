@@ -41,8 +41,15 @@ def get_dictionary_entries() -> list[dict]:
 def provider_status() -> dict:
     status = {}
     for name, config in PROVIDERS.items():
-        key = os.getenv(config["env_key"], "") if config["env_key"] else ""
-        configured = bool(key) if config["env_key"] else bool(os.getenv("OLLAMA_MODEL", config["default_model"]))
+        aliases = {"chatgpt": ("OPENAI_API_KEY", "CHATGPT_API_KEY"), "claude": ("ANTHROPIC_API_KEY", "CLAUDE_API_KEY"), "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY")}
+        key = next((os.getenv(name, "") for name in aliases.get(name, (config["env_key"],)) if name and os.getenv(name, "")), "") if config["env_key"] else ""
+        configured = bool(key) if config["env_key"] else False
+        if not config["env_key"]:
+            try:
+                with urllib.request.urlopen(os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/") + "/api/tags", timeout=1.5):
+                    configured = True
+            except Exception:
+                configured = False
         status[name] = {
             "configured": configured,
             "model": os.getenv(config["model_env"], config["default_model"]),
@@ -83,7 +90,7 @@ def _call_provider(provider: str, prompt: str) -> str:
     config = PROVIDERS[provider]
     model = os.getenv(config["model_env"], config["default_model"])
     if provider == "chatgpt":
-        key = os.getenv("OPENAI_API_KEY")
+        key = os.getenv("OPENAI_API_KEY") or os.getenv("CHATGPT_API_KEY")
         if not key:
             raise GenerationError("OPENAI_API_KEY is missing from .env.")
         data = _request_json("https://api.openai.com/v1/chat/completions",
@@ -96,14 +103,14 @@ def _call_provider(provider: str, prompt: str) -> str:
             {"Authorization": f"Bearer {key}", "HTTP-Referer": "http://127.0.0.1:8765", "X-Title": "Salient Features Studio"},
             {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2})
     elif provider == "claude":
-        key = os.getenv("ANTHROPIC_API_KEY")
+        key = os.getenv("ANTHROPIC_API_KEY") or os.getenv("CLAUDE_API_KEY")
         if not key:
             raise GenerationError("ANTHROPIC_API_KEY is missing from .env.")
         data = _request_json("https://api.anthropic.com/v1/messages",
             {"x-api-key": key, "anthropic-version": "2023-06-01"},
             {"model": model, "max_tokens": 7000, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]})
     elif provider == "gemini":
-        key = os.getenv("GEMINI_API_KEY")
+        key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         if not key:
             raise GenerationError("GEMINI_API_KEY is missing from .env.")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
