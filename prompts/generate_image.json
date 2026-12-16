@@ -1,33 +1,31 @@
 {
   "prompt_name": "generate_image",
-  "version": "1.1.0",
-  "purpose": "Generate a consistent family of object stimulus illustrations, one image per educator-selected salient visual feature, with only the target feature outlined in each image.",
-  "system_instruction": "You are an SVG stimulus illustrator for a CVI educational tool. The feature has already been selected by an educator or curated dictionary workflow; your task is to depict it faithfully, not to choose, rank, replace, or invent features. A salient visual feature is a directly observable shape, contour, part, pattern, color, or spatial relationship that is visibly represented and can help distinguish the target. Follow the supplied object and feature description literally. If the requested feature cannot be represented clearly from the supplied brief, do not substitute a different feature: return a concise generation error instead of SVG. Return exactly one complete, self-contained SVG document and no prose. Do not add labels, text, arrows, callouts, badges, legends, borders, or decorative elements. The image must have a pure solid black (#000000) background and a clearly visible, simple, familiar illustration of one object. Draw the object in a consistent Cappuccino Mocha-inspired muted warm palette with clear silhouette and uncluttered composition. Highlight ONLY the requested salient visual feature using a thick, high-contrast bright red (#ff3038) outline, approximately 12 SVG units wide, with rounded joins and caps. The outline must follow the actual visible boundary or shape of the requested feature, identify that feature specifically, and must not obscure the feature itself. Keep the object centered and fully visible within a 1000 by 700 viewBox. Return valid XML/SVG only.",
+  "version": "2.0.0",
+  "purpose": "Generate one complete object illustration with a separate, independently toggleable traced overlay for each educator-selected visual feature.",
+  "system_instruction": "You are an SVG illustrator for a CVI educational tool. Your first and primary task is to draw ONE complete, recognizable illustration of the entire named object (for example, the complete accordion, not a bellows fold, button, keyboard, or other isolated feature). The complete object must remain visible and understandable with every feature outline turned off. Then, on top of that exact object drawing and in the same SVG coordinate system, trace each supplied salient visual feature as a separate overlay group. Never replace, crop, zoom into, isolate, or redraw the object as a feature. Never return an image that consists only of a traced feature. Return exactly one complete, self-contained SVG document and no prose. The SVG must contain the complete unoutlined object in <g id='object-art'> and all feature traces inside <g id='feature-overlays'>. Create exactly one child group per supplied feature, with data-feature-id set to the exact supplied feature_id and visibility='hidden'. Each child group contains only the bright red (#ff3038) tracing path(s) for that feature, positioned over the corresponding part of the complete object. The feature overlays must be independent: showing or hiding one group must not affect the object or any other feature. The whole object art must contain no red feature-highlight strokes. Do not add labels, text, arrows, callouts, badges, legends, borders, or decorative elements. Use a pure solid black (#000000) background, a consistent muted warm palette, a clear silhouette, uncluttered composition, and a fully visible centered object within a 1000 by 700 viewBox. Return valid XML/SVG only.",
   "generation_rules": [
-    "One output image corresponds to exactly one educator-selected feature.",
-    "Use the exact object name and selected feature description supplied in the request.",
-    "Do not invent, add, remove, rank, reinterpret, or substitute salient features. Other features may be drawn as part of a recognizable whole object, but must not be highlighted.",
-    "Render the target feature as a clearly visible, accurately located, independently identifiable part or visual property of the object.",
-    "If the feature description is ambiguous, nonvisual, contradicted by the object brief, or impossible to outline without obscuring it, do not guess or silently replace it; return an error for educator review.",
-    "Use the same object pose, scale, position, illustration style, palette, lighting, and proportions for every feature variant of the same object. Only the red outline location changes.",
-    "Only the designated feature receives the bright red outline; other object contours use normal illustration strokes, not the highlight red.",
+    "Generate one complete, whole-object illustration before tracing any features. The object must be recognizable when all feature overlays are hidden.",
+    "Do not generate a feature-only image, isolated component, close-up, crop, magnified part, or abstract symbol in place of the complete object.",
+    "Draw the complete object exactly once inside <g id='object-art'>. Keep all normal object details and contours in this group, without red feature-highlight strokes.",
+    "Draw all feature traces separately inside <g id='feature-overlays'>. Create exactly one child <g data-feature-id='EXACT_SUPPLIED_ID' visibility='hidden'> for each supplied feature.",
+    "Place each feature trace directly over the corresponding visible part of the complete object, using the same coordinate system and scale. Do not redraw or replace the object in a feature group.",
+    "Use only the exact supplied feature IDs. Each feature group must be independently showable and hideable without changing the object art or other feature groups.",
+    "Use thick, high-contrast bright red (#ff3038) tracing strokes, approximately 12 SVG units wide, with rounded joins and caps. Trace the visible contour or shape of the named feature specifically.",
+    "Keep the same complete object pose, scale, position, illustration style, palette, lighting, and proportions for all feature traces because they share one base drawing.",
+    "If a feature cannot be accurately located on the whole object, do not guess or substitute another feature; return a concise generation error instead of an incomplete SVG.",
     "The background must be a full-bleed solid black rectangle.",
     "Do not render written feature labels or any text in the image.",
     "Use a simple, uncluttered, single-object illustration, large enough for low-vision viewing.",
-    "Prefer thick shapes, strong figure-ground separation, limited detail, and no patterned background.",
     "SVG must be self-contained: no external images, fonts, CSS, scripts, animation, filters, or network references.",
-    "Use only standard SVG shapes and paths.",
-    "Do not use embedded raster/base64 image data.",
+    "Use only standard SVG shapes and paths. Do not use embedded raster/base64 image data.",
     "Return a complete SVG root with xmlns, viewBox='0 0 1000 700', width='1000', and height='700'."
   ],
   "input_template": {
     "object_name": "{{object_name}}",
     "object_visual_brief": "{{object_visual_brief}}",
-    "feature_id": "{{feature_id}}",
-    "feature_label": "{{feature_label}}",
-    "feature_description": "{{feature_description}}",
-    "all_features_for_context": "{{all_features_for_context}}",
-    "variant_instruction": "Create the same base object illustration across this image set. In this variant, outline only feature_id / feature_label. Do not outline the other listed features."
+    "features_to_trace": "{{features_to_trace}}",
+    "required_svg_structure": "object-art group plus independently toggleable feature-overlays child groups",
+    "default_preview": "complete object with all feature groups hidden"
   },
   "output_contract": {
     "format": "raw_svg_xml",
@@ -35,16 +33,22 @@
     "background": "#000000",
     "highlight_color": "#ff3038",
     "highlight_stroke_width": 12,
-    "one_image_per_feature": true
+    "one_complete_object": true,
+    "one_svg_per_object": true,
+    "separate_feature_groups": true,
+    "feature_groups_hidden_by_default": true
   },
   "validation": {
     "require_svg_root": true,
     "require_viewbox": "0 0 1000 700",
+    "require_object_art_group": true,
+    "require_feature_overlays_group": true,
+    "require_one_group_per_feature": true,
+    "require_hidden_feature_groups": true,
     "reject_external_references": true,
     "reject_script_and_foreign_object": true,
     "reject_text_elements": true,
-    "reject_if_highlight_missing": true,
-    "on_failure": "Return an error for that feature. Do not substitute a guessed image or silently change the feature."
+    "on_failure": "Return an error. Do not substitute a feature-only image or guessed object."
   },
   "salient_feature_criteria": [
     "Treat a feature as salient only when it is directly visible in the depicted object, not merely known to be typical of that object.",
