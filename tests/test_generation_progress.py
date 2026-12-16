@@ -50,15 +50,18 @@ class GenerationProgressTests(unittest.TestCase):
         self.assertEqual(
             [event["type"] for event in events],
             [
-                "request_started", "response_received", "variant_complete",
-                "request_started", "response_received", "variant_complete",
+                "request_started", "response_received",
+                "variant_complete", "variant_complete",
             ],
         )
         self.assertEqual(events[0]["provider"], "chatgpt")
         self.assertEqual(events[0]["model"], "test-model")
-        self.assertEqual(events[0]["feature_label"], "Round top")
-        self.assertIn("Stimulus request (JSON)", events[0]["prompt"])
+        self.assertEqual(events[0]["feature_label"], "Whole object and feature map")
+        self.assertIn("features_to_trace", events[0]["prompt"])
+        self.assertIn("object-art", events[0]["prompt"])
         self.assertEqual(events[1]["response_chars"], len("<svg>model output</svg>"))
+        call_provider.assert_called_once()
+        self.assertEqual([event["feature_id"] for event in events[2:]], ["feature-one", "feature-two"])
 
     @patch("salient_app.generation._read_json")
     @patch("salient_app.generation.get_dictionary_entries")
@@ -81,6 +84,32 @@ class GenerationProgressTests(unittest.TestCase):
         self.assertEqual([event["type"] for event in events], ["request_started", "request_failed"])
         self.assertEqual(events[-1]["provider"], "ollama")
         self.assertIn("Provider unavailable", events[-1]["error"])
+
+
+    def test_clean_svg_requires_complete_object_and_independent_feature_groups(self):
+        svg = """<svg xmlns="http://www.w3.org/2000/svg">
+          <g id="object-art"><rect x="10" y="10" width="100" height="100" fill="#d9b58c"/></g>
+          <g id="feature-overlays">
+            <g data-feature-id="feature-one" visibility="hidden"><path d="M10 10" stroke="#ff3038"/></g>
+            <g data-feature-id="feature-two" visibility="hidden"><path d="M10 20" stroke="#ff3038"/></g>
+          </g>
+        </svg>"""
+        cleaned = generation._clean_svg(svg, self.entry["visual_features"])
+        root = generation.ET.fromstring(cleaned)
+        self.assertIsNotNone(next((node for node in root.iter() if node.attrib.get("id") == "object-art"), None))
+        groups = [node for node in root.iter() if node.attrib.get("data-feature-id")]
+        self.assertEqual({node.attrib["data-feature-id"] for node in groups}, {"feature-one", "feature-two"})
+        self.assertTrue(all(node.attrib.get("visibility") == "hidden" for node in groups))
+
+    def test_clean_svg_rejects_missing_feature_trace(self):
+        svg = """<svg xmlns="http://www.w3.org/2000/svg">
+          <g id="object-art"><rect width="100" height="100" fill="#d9b58c"/></g>
+          <g id="feature-overlays">
+            <g data-feature-id="feature-one"><path d="M0 0" stroke="#ff3038"/></g>
+          </g>
+        </svg>"""
+        with self.assertRaisesRegex(generation.GenerationError, "missing separately traceable feature groups"):
+            generation._clean_svg(svg, self.entry["visual_features"])
 
 
 if __name__ == "__main__":
