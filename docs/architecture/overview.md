@@ -13,6 +13,8 @@ flowchart LR
     U[Educator] --> B[Browser UI]
     B -->|GET dictionary/config| S[Local Python server]
     B -->|POST object + provider| S
+    S -->|202 + job ID| B
+    B -->|Poll job status and events| S
     S <--> D[(Local SQLite + FTS5)]
     S --> P[Prompt template]
     S --> A[Provider adapter]
@@ -25,7 +27,8 @@ flowchart LR
     C --> N[PNG bytes]
     V --> Z[ZIP writer]
     N --> Z
-    Z -->|ZIP response| B
+    Z -->|Job archive| S
+    S -->|Download ZIP when complete| B
     B --> DL[Downloaded archive]
 ```
 
@@ -103,9 +106,11 @@ The **Export dictionary JSON** action exports approved entries and candidates. *
 | POST | `/api/dictionary/items` | Adds a validated review-only candidate |
 | POST | `/api/dictionary/review` | Saves edits or approves/rejects a candidate |
 | POST | `/api/dictionary/import` | Imports JSON without overwriting existing records |
-| POST | `/api/generate` | Accepts object and provider identifiers; returns a ZIP |
+| POST | `/api/generate` | Starts a background generation job; returns a job ID (HTTP 202) |
+| GET | `/api/generate/status?job_id=` | Returns job state and request/response activity events, including the exact prompt submitted |
+| GET | `/api/generate/download?job_id=` | Returns the ZIP after the job completes |
 
-The generation request is intentionally small. It accepts identifiers, not arbitrary prompts, filesystem paths, output paths, or provider URLs.
+The generation-start request is intentionally small. It accepts identifiers, not arbitrary prompts, filesystem paths, output paths, or provider URLs. The server records a `request_started` event immediately before each provider call, including the exact prompt text, provider, model, and feature. It records `response_received` only after a provider response is parsed, or `request_failed` if the call fails. The browser polls job status and displays these events while generation runs. Job state and prompt activity are held in memory for the lifetime of the app process; they are not a persistent audit log.
 
 ## Design decisions
 
