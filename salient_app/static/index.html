@@ -71,6 +71,22 @@
         </section>
 
         <hr>
+        <section aria-labelledby="generate-title">
+          <h2 id="generate-title">4. Generate feature images</h2>
+          <label for="ai-provider">AI provider</label>
+          <select id="ai-provider">
+            <option value="chatgpt">ChatGPT / OpenAI API</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="claude">Claude</option>
+            <option value="gemini">Gemini</option>
+            <option value="ollama">Ollama (local)</option>
+          </select>
+          <p id="provider-status" class="hint" role="status" aria-live="polite">Checking configured providers…</p>
+          <button id="generate-stimuli" class="button primary" type="button">Generate images and download ZIP</button>
+          <p class="hint">Creates one image per dictionary feature. Each ZIP contains matching SVG and high-resolution PNG files, plus a manifest. Provider usage may incur API charges.</p>
+        </section>
+
+        <hr>
         <section aria-labelledby="prompt-title">
           <h2 id="prompt-title">Future object-list prompt</h2>
           <p class="hint">Prompt integration is intentionally prepared as a later step. This field is a planning note; it does not call an AI service.</p>
