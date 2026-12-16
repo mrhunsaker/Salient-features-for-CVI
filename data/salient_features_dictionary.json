@@ -18172,5 +18172,79 @@
       "approval_note": "Approved by repository-owner instruction for inclusion in the application dictionary; educators should individualize feature selection."
     }
   ],
-  "candidate_entries": []
+  "candidate_entries": [],
+  "categories": [
+    {
+      "category": "animals",
+      "description": "living animals represented by their visible body parts, anatomy, markings, and overall form."
+    },
+    {
+      "category": "body parts",
+      "description": "visible parts or features of the human body."
+    },
+    {
+      "category": "clothing and personal accessories",
+      "description": "garments and wearable items identified by visible shape, fasteners, and attached parts."
+    },
+    {
+      "category": "community and public objects",
+      "description": "objects, facilities, and fixtures encountered in public or shared community settings."
+    },
+    {
+      "category": "cultural and religious objects",
+      "description": "objects associated with cultural, seasonal, or religious practices."
+    },
+    {
+      "category": "food and drink",
+      "description": "foods, beverages, and visible containers or serving items."
+    },
+    {
+      "category": "furniture and fixtures",
+      "description": "furnishings and fixed household structures identified by their visible form and components."
+    },
+    {
+      "category": "health, hygiene, and safety",
+      "description": "items used in personal care, hygiene, health, or visible safety contexts."
+    },
+    {
+      "category": "home and everyday objects",
+      "description": "common household and daily-use objects not better classified in a more specific group."
+    },
+    {
+      "category": "musical instruments",
+      "description": "instruments and sound-production equipment represented by their visible components; feature descriptions remain visual, not auditory."
+    },
+    {
+      "category": "plants, nature, and places",
+      "description": "plants, natural forms, and recognizable environmental or geographic features."
+    },
+    {
+      "category": "school and office supplies",
+      "description": "learning, writing, reading, and office materials and equipment."
+    },
+    {
+      "category": "signs, symbols, and shapes",
+      "description": "graphic symbols, public signs, arrows, geometric forms, and other visual markers."
+    },
+    {
+      "category": "sports and recreation",
+      "description": "sports equipment, fitness items, and recreational objects."
+    },
+    {
+      "category": "technology and assistive devices",
+      "description": "electronic, optical, communication, and assistive technology identified by visible controls, displays, and physical components."
+    },
+    {
+      "category": "tools and equipment",
+      "description": "manual tools and practical equipment identified by visible parts and structure."
+    },
+    {
+      "category": "toys, games, and characters",
+      "description": "play objects, game-related items, and recognizable fictional characters."
+    },
+    {
+      "category": "transportation and vehicles",
+      "description": "vehicles and mobility-related equipment identified by their visible structure and components."
+    }
+  ]
 }
