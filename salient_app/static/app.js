@@ -740,7 +740,7 @@
   async function monitorGenerationJob(jobId) {
     let lastSequence = 0;
     while (true) {
-      const response = await fetch("/api/generate/status?job_id=" + encodeURIComponent(jobId));
+      const response = await fetch("/api/generate/status?job_id=" + encodeURIComponent(jobId) + "&after=" + lastSequence);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not read generation status.");
       (result.events || []).filter(event => event.sequence > lastSequence).forEach(event => {
