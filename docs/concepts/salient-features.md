@@ -8,7 +8,7 @@ Examples include an object's contour, a distinctive part, the arrangement of par
 
 ## The selection principle
 
-Choose the smallest useful set of clearly visible, discriminative details for the particular learner and the particular image. The current data schema expects two or three visual-only features per object. This is an application constraint for manageable stimulus generation, not a claim that every object has exactly two or three salient features.
+Choose the smallest useful set of clearly visible, discriminative details for the particular learner and the particular image. The current generation workflow accepts two or three educator-reviewed visual-only features for an approved object entry. This is an application constraint for a manageable stimulus set, not a claim that every object has exactly two or three salient features. The imported candidate dictionary may contain more suggestions; those suggestions must be reviewed and curated before they are moved into the approved `entries` collection.
 
 There is no universally correct feature set for an object. A feature set is a working instructional hypothesis to be reviewed and individualized—not a diagnostic rule or a fixed property of the object.
 
@@ -72,7 +72,27 @@ For each proposed feature, ask:
 
 These are starter examples, not universal recommendations. Some entries are app-authored illustrations; cat and elephant examples are source-linked to the PCVIS article listed below. The full interactive source dictionary was not available for complete extraction.
 
-## Instructional use
+
+## Imported dictionary candidate bank
+
+A user-supplied Markdown export has been imported into the JSON as a separate `candidate_entries` collection. The import consolidates repeated object names while retaining alternate spellings and the original feature phrases in `source_variants`. Candidate feature phrases are intentionally marked `unreviewed`; they are not the same as approved `visual_features` and are not exposed to the image-generation workflow.
+
+Use these records as a starting point for educator curation, not as an authoritative or universal feature list. The source includes inconsistent specificity, duplicated ideas, possible typos, variable feature counts, and occasional nonvisual or context-dependent descriptions. Each candidate must be checked against the actual target image and the learner's instructional goal.
+
+### Curation decision checklist
+
+For every proposed feature:
+
+1. **Direct visibility:** Is it actually shown in this exact image, at a size and contrast the learner can access?
+2. **Visual description:** Does it describe a shape, contour, visible part, spatial relationship, pattern, or defensible stable color—not function, touch, sound, smell, taste, or inferred purpose?
+3. **Discriminative value:** Does it help distinguish or recognize the target rather than describe an incidental detail?
+4. **Stability:** Is it characteristic enough for the intended examples, or is it variable (such as color, accessories, pose, or clothing)?
+5. **Distinctness:** Is it meaningfully different from the other selected features?
+6. **Isolability:** Can it be highlighted clearly without covering it or including unrelated parts?
+7. **Learner relevance:** Is it useful for this learner and this instructional objective?
+
+Reject or rewrite a candidate when any answer is no or uncertain. Do not force the current two-to-three-feature generation limit; use only the number of features that are genuinely clear and useful. If fewer than two qualify, keep the object in the candidate bank until the workflow supports fewer-feature sets or the entry can be appropriately revised.
+\n## Instructional use
 
 A feature image can support activities such as:
 
