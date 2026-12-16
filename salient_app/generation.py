@@ -131,128 +131,115 @@ def _call_provider(provider: str, prompt: str, on_request: Callable[[], None] | 
     return _extract_text(provider, data)
 
 
-def _build_prompt(template: dict, entry: dict, feature: dict) -> str:
-    rules = "\n".join(f"- {rule}" for rule in template["generation_rules"])
-    feature_criteria = "\n".join(
-        f"- {rule}" for rule in template.get("salient_feature_criteria", [])
-    )
-    all_features = "; ".join(item["label"] for item in entry["visual_features"])
+def _build_prompt(template: dict, entry: dict) -> str:
+    rules = "\\n".join(f"- {rule}" for rule in template["generation_rules"])
+    feature_criteria = "\\n".join(f"- {rule}" for rule in template.get("salient_feature_criteria", []))
+    features = [{"feature_id": item["id"], "feature_label": item["label"], "feature_description": item.get("description", item["label"])} for item in entry["visual_features"]]
     brief = entry.get("image_brief", f"Create a clear, recognizable illustration of one {entry['label']}.")
     request = {
         "object_name": entry["label"],
         "object_visual_brief": brief,
-        "feature_id": feature["id"],
-        "feature_label": feature["label"],
-        "feature_description": feature.get("description", feature["label"]),
-        "all_features_for_context": all_features,
-        "variant_instruction": "Use the same base object design for the family of variants. Outline only the requested feature in this image."
+        "features_to_trace": features,
+        "required_svg_structure": {
+            "object_art_group": "A complete, recognizable, unoutlined object inside <g id='object-art'>.",
+            "feature_overlay_group": "Inside <g id='feature-overlays'>, create one child <g data-feature-id='EXACT_ID' visibility='hidden'> per supplied feature.",
+            "feature_paths": "Each feature child group contains only red (#ff3038) tracing path(s) for that feature, positioned precisely over the object-art geometry."
+        },
+        "default_preview": "The whole object is visible and every feature group is hidden. This is the clean original object view."
     }
     return (
         template["system_instruction"]
-        + "\n\nSalient-feature quality criteria (apply as visual-rendering safeguards; do not reselect the feature):\n"
-        + feature_criteria
-        + "\n\nGeneration constraints:\n"
-        + rules
-        + "\n\nStimulus request (JSON):\n"
-        + json.dumps(request, ensure_ascii=False, indent=2)
+        + "\\n\\nSalient-feature quality criteria (apply as visual-rendering safeguards; do not reselect the features):\\n"
+        + feature_criteria + "\\n\\nGeneration constraints:\\n" + rules
+        + "\\n\\nStimulus request (JSON):\\n" + json.dumps(request, ensure_ascii=False, indent=2)
     )
 
 
-def _clean_svg(raw: str) -> bytes:
+def _clean_svgdef _clean_svg(raw: str, features: list[dict]) -> bytes:
     raw = raw.strip()
-    raw = re.sub(r"^\x60{3}(?:svg|xml)?\s*", "", raw, flags=re.IGNORECASE)
-    raw = re.sub(r"\s*\x60{3}$", "", raw)
-    start = raw.find("<svg")
-    end = raw.rfind("</svg>")
+    raw = re.sub(r"^`{3}(?:svg|xml)?\\s*", "", raw, flags=re.IGNORECASE)
+    raw = re.sub(r"\\s*`{3}$", "", raw)
+    start, end = raw.find("<svg"), raw.rfind("</svg>")
     if start < 0 or end < 0:
         raise GenerationError("The model did not return a complete SVG document.")
-    raw = raw[start:end + 6]
     try:
-        root = ET.fromstring(raw)
+        root = ET.fromstring(raw[start:end + 6])
     except ET.ParseError as exc:
         raise GenerationError(f"The model returned invalid SVG/XML: {exc}") from exc
     if root.tag.split("}")[-1] != "svg":
         raise GenerationError("The model output root element is not SVG.")
     root.set("xmlns", "http://www.w3.org/2000/svg")
-    root.set("width", "1000")
-    root.set("height", "700")
-    root.set("viewBox", "0 0 1000 700")
+    root.set("width", "1000"); root.set("height", "700"); root.set("viewBox", "0 0 1000 700")
     forbidden = {"script", "style", "foreignObject", "iframe", "audio", "video", "image", "filter", "animate", "set"}
     for parent in root.iter():
         for child in list(parent):
-            if child.tag.split("}")[-1] in forbidden:
-                parent.remove(child)
+            if child.tag.split("}")[-1] in forbidden: parent.remove(child)
         for attr in list(parent.attrib):
-            name = attr.lower()
-            value = parent.attrib[attr].strip().lower()
-            if name.startswith("on") or (name.endswith("href") and not value.startswith("#")):
-                del parent.attrib[attr]
-            if "url(" in value and not value.startswith("url(#"):
-                del parent.attrib[attr]
+            name, value = attr.lower(), parent.attrib[attr].strip().lower()
+            if name.startswith("on") or (name.endswith("href") and not value.startswith("#")): del parent.attrib[attr]
+            if "url(" in value and not value.startswith("url(#"): del parent.attrib[attr]
     if any(node.tag.split("}")[-1] == "text" for node in root.iter()):
         raise GenerationError("SVG contains text labels; image prompt requires no text.")
-    # Enforce a true solid-black canvas rather than trusting the model's background.
-    bg = ET.Element("{http://www.w3.org/2000/svg}rect", {"x":"0","y":"0","width":"1000","height":"700","fill":"#000000"})
-    root.insert(0, bg)
-    serialized = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-    if b"#ff3038" not in serialized.lower():
-        raise GenerationError("SVG is missing the required red feature highlight (#ff3038).")
-    return serialized
+    object_group = next((n for n in root.iter() if n.attrib.get("id") == "object-art"), None)
+    overlays = next((n for n in root.iter() if n.attrib.get("id") == "feature-overlays"), None)
+    if object_group is None or not list(object_group):
+        raise GenerationError("SVG must contain a complete object inside <g id='object-art'>.")
+    if overlays is None:
+        raise GenerationError("SVG must contain <g id='feature-overlays'> with independently toggleable feature groups.")
+    groups = {n.attrib.get("data-feature-id"): n for n in overlays.iter() if n is not overlays and n.attrib.get("data-feature-id")}
+    missing = {f["id"] for f in features} - set(groups)
+    if missing:
+        raise GenerationError("SVG is missing separately traceable feature groups: " + ", ".join(sorted(missing)))
+    for feature in features:
+        group = groups[feature["id"]]
+        if not any("#ff3038" in (n.attrib.get("stroke", "") + n.attrib.get("fill", "")).lower() for n in group.iter()):
+            raise GenerationError(f"Feature group '{feature['id']}' has no red (#ff3038) tracing path.")
+        group.set("visibility", "hidden")
+    root.insert(0, ET.Element("{http://www.w3.org/2000/svg}rect", {"x":"0","y":"0","width":"1000","height":"700","fill":"#000000"}))
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def generate_feature_zip(object_id: str, provider: str, progress_callback: Callable[[dict], None] | None = None) -> tuple[bytes, dict]:
-    if provider not in PROVIDERS:
-        raise GenerationError("Unknown provider.")
+def _feature_variant(base_svg: bytes, feature_id: str) -> bytes:
+    root = ET.fromstring(base_svg)
+    for node in root.iter():
+        if node.attrib.get("data-feature-id"):
+            node.set("visibility", "visible" if node.attrib["data-feature-id"] == feature_id else "hidden")
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def generate_feature_zipdef generate_feature_zip(object_id: str, provider: str, progress_callback: Callable[[dict], None] | None = None) -> tuple[bytes, dict]:
+    if provider not in PROVIDERS: raise GenerationError("Unknown provider.")
     entries = get_dictionary_entries()
     entry = next((item for item in entries if item["id"] == object_id), None)
-    if not entry:
-        raise GenerationError("Select an object from the approved dictionary.")
+    if not entry: raise GenerationError("Select an object from the approved dictionary.")
     features = entry.get("visual_features", [])
     if not 2 <= len(features) <= 3 or any(item.get("visual_only") is not True for item in features):
         raise GenerationError("This dictionary entry must have 2–3 reviewed visual-only features before generation.")
-    template = _read_json(PROMPT_PATH)
+    prompt = _build_prompt(_read_json(PROMPT_PATH), entry)
+    model = os.getenv(PROVIDERS[provider]["model_env"], PROVIDERS[provider]["default_model"])
+    def report_request_started():
+        if progress_callback:
+            progress_callback({"type":"request_started","provider":provider,"model":model,"object_name":entry["label"],"feature_id":"whole-object","feature_label":"Whole object and feature map","prompt_chars":len(prompt),"prompt":prompt})
+    try:
+        raw_svg = _call_provider(provider, prompt, on_request=report_request_started)
+    except Exception as exc:
+        if progress_callback: progress_callback({"type":"request_failed","provider":provider,"model":model,"feature_id":"whole-object","feature_label":"Whole object and feature map","error":str(exc)})
+        raise
+    if progress_callback: progress_callback({"type":"response_received","provider":provider,"model":model,"feature_id":"whole-object","feature_label":"Whole object and feature map","response_chars":len(raw_svg)})
+    base_svg = _clean_svg(raw_svg, features)
+    safe_object = re.sub(r"[^a-z0-9-]+", "-", object_id.lower()).strip("-")
+    manifest = {"object_id":object_id,"object_name":entry["label"],"provider":provider,"base_svg":f"{safe_object}/object.svg","base_png":f"{safe_object}/object.png","variants":[]}
     archive = io.BytesIO()
-    manifest = {"object_id": object_id, "object_name": entry["label"], "provider": provider, "variants": []}
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
-        for index, feature in enumerate(features, start=1):
-            prompt = _build_prompt(template, entry, feature)
-            model = os.getenv(PROVIDERS[provider]["model_env"], PROVIDERS[provider]["default_model"])
-            def report_request_started():
-                if progress_callback:
-                    progress_callback({
-                        "type": "request_started", "provider": provider, "model": model,
-                        "object_name": entry["label"], "feature_id": feature["id"],
-                        "feature_label": feature["label"], "prompt_chars": len(prompt),
-                        "prompt": prompt,
-                    })
-            try:
-                raw_svg = _call_provider(provider, prompt, on_request=report_request_started)
-            except Exception as exc:
-                if progress_callback:
-                    progress_callback({
-                        "type": "request_failed", "provider": provider, "model": model,
-                        "feature_id": feature["id"], "feature_label": feature["label"],
-                        "error": str(exc),
-                    })
-                raise
-            if progress_callback:
-                progress_callback({
-                    "type": "response_received", "provider": provider, "model": model,
-                    "feature_id": feature["id"], "feature_label": feature["label"],
-                    "response_chars": len(raw_svg),
-                })
-            svg = _clean_svg(raw_svg)
-            png = cairosvg.svg2png(bytestring=svg, output_width=2000, output_height=1400)
-            safe_object = re.sub(r"[^a-z0-9-]+", "-", object_id.lower()).strip("-")
-            safe_feature = re.sub(r"[^a-z0-9-]+", "-", feature["id"].lower()).strip("-")
+    with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as bundle:
+        base_png = cairosvg.svg2png(bytestring=base_svg,output_width=2000,output_height=1400)
+        bundle.writestr(manifest["base_svg"],base_svg); bundle.writestr(manifest["base_png"],base_png)
+        for index,feature in enumerate(features,start=1):
+            variant_svg = _feature_variant(base_svg,feature["id"])
+            variant_png = cairosvg.svg2png(bytestring=variant_svg,output_width=2000,output_height=1400)
+            safe_feature = re.sub(r"[^a-z0-9-]+","-",feature["id"].lower()).strip("-")
             stem = f"{safe_object}/{index:02d}-{safe_feature}"
-            bundle.writestr(stem + ".svg", svg)
-            bundle.writestr(stem + ".png", png)
-            if progress_callback:
-                progress_callback({
-                    "type": "variant_complete", "provider": provider, "model": model,
-                    "feature_id": feature["id"], "feature_label": feature["label"],
-                })
-            manifest["variants"].append({"feature_id": feature["id"], "feature_label": feature["label"], "svg": stem + ".svg", "png": stem + ".png"})
-        bundle.writestr("manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
-    return archive.getvalue(), manifest
+            bundle.writestr(stem+".svg",variant_svg); bundle.writestr(stem+".png",variant_png)
+            if progress_callback: progress_callback({"type":"variant_complete","provider":provider,"model":model,"feature_id":feature["id"],"feature_label":feature["label"]})
+            manifest["variants"].append({"feature_id":feature["id"],"feature_label":feature["label"],"svg":stem+".svg","png":stem+".png"})
+        bundle.writestr("manifest.json",json.dumps(manifest,indent=2,ensure_ascii=False))
+    return archive.getvalue(),manifest
