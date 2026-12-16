@@ -152,6 +152,8 @@ class ReusableHTTPServer(ThreadingHTTPServer):
 def main():
     parser=argparse.ArgumentParser(description="Run the Salient Features for CVI app.")
     parser.add_argument("--open",action="store_true",help="Open the app in the default browser.")
+    # A packaged Windows app should launch its browser automatically when opened by double-click.
+    parser.set_defaults(open=bool(getattr(sys, "frozen", False)))
     parser.add_argument("--port",type=int,default=PORT,help=f"HTTP port (default: {PORT}).")
     parser.add_argument("--smoke-test",action="store_true",help="Check packaged resources and database, then exit.")
     parser.add_argument("--no-pause",action="store_true",help="Do not wait for input after a startup failure.")
