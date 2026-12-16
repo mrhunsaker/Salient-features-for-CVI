@@ -35,6 +35,16 @@
         { id: "cat-tail", name: "Curved tail", path: "M735 520 C900 600 900 340 800 390" }
       ]
     },
+    elephant: {
+      name: "Elephant",
+      note: "Notice the large body, broad ears, and long trunk. Choose the details that are most visible and meaningful for this learner.",
+      art: '<ellipse cx="470" cy="405" rx="235" ry="165" fill="#b99a7b" stroke="#fff0d8" stroke-width="12"/><ellipse cx="680" cy="285" rx="135" ry="125" fill="#b99a7b" stroke="#fff0d8" stroke-width="12"/><path d="M640 250 C530 95 420 170 465 340 C500 410 590 385 625 330" fill="#c9aa8c" stroke="#fff0d8" stroke-width="12"/><path d="M770 310 C875 370 850 500 785 520 C735 535 730 485 760 455" fill="none" stroke="#b99a7b" stroke-width="75" stroke-linecap="round"/><path d="M770 310 C875 370 850 500 785 520 C735 535 730 485 760 455" fill="none" stroke="#fff0d8" stroke-width="12" stroke-linecap="round"/><path d="M315 500 L300 625 Q360 650 405 620 L415 545 M535 545 L550 625 Q610 650 650 615 L625 480" fill="#b99a7b" stroke="#fff0d8" stroke-width="12"/><circle cx="720" cy="260" r="12" fill="#30231d"/>',
+      features: [
+        { id: "elephant-body", name: "Large body", path: "M235 405 A235 165 0 1 0 705 405 A235 165 0 1 0 235 405" },
+        { id: "elephant-ears", name: "Big floppy ears", path: "M640 250 C530 95 420 170 465 340 C500 410 590 385 625 330" },
+        { id: "elephant-trunk", name: "Long trunk", path: "M770 310 C875 370 850 500 785 520 C735 535 730 485 760 455" }
+      ]
+    },
     mug: {
       name: "Mug",
       note: "Look for the cup's round opening, tall body, and curved handle. These are visible structural features rather than the mug's use.",
