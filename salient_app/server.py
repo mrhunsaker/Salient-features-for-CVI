@@ -51,6 +51,13 @@ class AppHandler(SimpleHTTPRequestHandler):
             self._json(404, {"error": "Endpoint not found."})
             return
         try:
+            origin = self.headers.get("Origin")
+            if origin:
+                parsed_origin = urlparse(origin)
+                allowed = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
+                if parsed_origin.scheme != "http" or parsed_origin.netloc not in allowed:
+                    self._json(403, {"error": "Cross-origin requests are not allowed."})
+                    return
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > 32_000:
                 self._json(413, {"error": "Request body is missing or too large."})
