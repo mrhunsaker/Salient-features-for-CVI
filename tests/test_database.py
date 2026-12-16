@@ -89,6 +89,7 @@ class DictionaryDatabaseTests(unittest.TestCase):
             ]
         })
         self.assertTrue(reviewed["approved"])
+        self.assertEqual(reviewed["status"], "educator_approved")
         approved = next(item for item in database.get_approved_entries() if item["id"] == candidate["id"])
         self.assertEqual(len(approved["visual_features"]), 2)
         self.assertTrue(all(feature["approved_for_generation"] for feature in approved["visual_features"]))
