@@ -111,14 +111,15 @@
                 </select>
                 <p id="provider-status" class="hint" role="status" aria-live="polite">Checking configured providers…</p>
               </div>
-              <button id="generate-stimuli" class="button primary generate-button" type="button" disabled>Generate images and download ZIP</button>
+              <button id="generate-stimuli" class="button primary generate-button" type="button" disabled>Generate object and feature traces</button>
+              <button id="download-generation-zip" class="button secondary" type="button" disabled>Download generated ZIP</button>
             </div>
             <section class="llm-activity" aria-labelledby="llm-activity-title">
               <h3 id="llm-activity-title">LLM processing activity</h3>
-              <p id="llm-activity-status" role="status" aria-live="polite">Idle · no prompt has been sent. Select an approved object, then click Generate images and download ZIP.</p>
+              <p id="llm-activity-status" role="status" aria-live="polite">Idle · no prompt has been sent. Select an approved object, then generate its complete image and feature traces.</p>
               <ol id="llm-activity-log" aria-label="Provider request and response history"></ol>
             </section>
-            <p class="hint">The activity panel changes to “processing” when a request is dispatched to the selected provider. It then confirms the response and image preparation. The ZIP contains SVG and high-resolution PNG files plus a manifest. Provider usage may incur API charges.</p>
+            <p class="hint">The activity panel changes to “processing” when a request is dispatched to the selected provider. It then confirms the response and image preparation. The whole object appears here when generation completes. Select or clear features to show or hide their traces. Download the ZIP when ready. Provider usage may incur API charges.</p>
           </section>
           <div class="preview-footer">
             <p id="preview-status" role="status" aria-live="polite">Choose an approved object to load its preview. No image-generation request has been sent.</p>
