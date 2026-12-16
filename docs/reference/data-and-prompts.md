@@ -31,7 +31,7 @@ The generator reads the template and appends an object/feature-specific JSON req
 | `*.png` | 2000 × 1400 raster rendering of the sanitized SVG |
 | `manifest.json` | Object, provider, feature labels, and corresponding file paths |
 
-The ZIP is generated in memory and returned as a download. It is not written into the repository by the server.
+The complete object SVG is returned to the browser as soon as generation completes and displayed on the preview canvas. Feature groups start hidden and are toggled in place when the educator selects or clears feature controls. The ZIP is optional and can be downloaded after inspecting the preview. It includes the clean object image and one outlined variant per feature.
 
 ## Attribution and limitations
 
