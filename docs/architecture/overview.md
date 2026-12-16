@@ -45,8 +45,9 @@ flowchart TD
     I[Import JSON] --> C
     C -->|Export JSON| J[Portable dictionary backup]
     K[Dictionary search] --> G
-    L[Add new item form] -->|Validated submission| C
-    C --> M[Educator-approved records]
+    L[Add new item form] -->|Validated candidate| C
+    C --> R[Educator review queue]
+    R -->|Edit and approve 2–3 visual-only features| M[Approved object]
     M --> N[Image-generation prompt builder]
 ```
 
@@ -62,7 +63,7 @@ The database is stored outside the executable bundle and PyInstaller extraction 
 
 ### Search, add, import, and export
 
-SQLite FTS5 indexes object names, aliases, categories, and feature descriptions. The dictionary search endpoint queries this index and returns both approved entries and review-only candidates. The **Add new item to dictionary** form requires an object name, category, description, source/provenance, and at least one candidate feature description. New submissions are saved as unapproved candidates; they do not become generation-eligible automatically.
+SQLite FTS5 indexes object names, aliases, categories, and feature descriptions. The dictionary search endpoint queries this index and returns both approved entries and review-only candidates. The **Add new item to dictionary** form requires an object name, category, description, source/provenance, and at least one candidate feature description. New submissions are saved as unapproved candidates. The **Review dictionary candidates** interface provides a searchable queue to edit object details and feature names/descriptions, mark features visual-only, and assign pending, approved, or rejected decisions. Object approval requires a final decision for every existing feature, two or three approved features, and visual-only set to true for each approved feature. Rejected features remain in the record but are excluded from generation. Rejected objects remain stored but leave the pending queue. The generation data layer independently returns only approved objects with two or three approved visual-only features.
 
 The **Export dictionary JSON** action exports approved entries and candidates. **Import dictionary JSON** adds records whose identifiers are not already present and preserves existing local records rather than overwriting educator edits. Keep exported JSON backups in a separate safe location.
 
@@ -71,6 +72,7 @@ The **Export dictionary JSON** action exports approved entries and candidates. *
 | Path | Responsibility |
 |---|---|
 | `salient_app/server.py` | Local HTTP server, API routes, .env loading, browser-origin check |
+| `salient_app/database.py` | SQLite schema, FTS5 index, dictionary import/export, and educator review rules |
 | `salient_app/generation.py` | Provider adapters, prompt assembly, SVG sanitization, PNG rendering, ZIP assembly |
 | `salient_app/static/` | Browser UI, styles, and client-side JavaScript |
 | `data/salient_features_dictionary.json` | Object entries, features, methodology, provenance, review requirements |
@@ -94,7 +96,13 @@ The **Export dictionary JSON** action exports approved entries and candidates. *
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/api/config` | Returns provider configured status, model names, and default provider |
-| GET | `/api/dictionary` | Returns approved entries and all local dictionary items |\n| GET | `/api/dictionary/search?q=` | FTS5 search across names, aliases, categories, and features |\n| GET | `/api/dictionary/export` | Exports the local dictionary as JSON |\n| POST | `/api/dictionary/items` | Adds a validated review-only candidate |\n| POST | `/api/dictionary/import` | Imports JSON without overwriting existing records |
+| GET | `/api/dictionary` | Returns approved entries and all local dictionary items |
+| GET | `/api/dictionary/search?q=` | FTS5 search across names, aliases, categories, and features |
+| GET | `/api/dictionary/review` | Returns candidates awaiting educator review |
+| GET | `/api/dictionary/export` | Exports the local dictionary as JSON |
+| POST | `/api/dictionary/items` | Adds a validated review-only candidate |
+| POST | `/api/dictionary/review` | Saves edits or approves/rejects a candidate |
+| POST | `/api/dictionary/import` | Imports JSON without overwriting existing records |
 | POST | `/api/generate` | Accepts object and provider identifiers; returns a ZIP |
 
 The generation request is intentionally small. It accepts identifiers, not arbitrary prompts, filesystem paths, output paths, or provider URLs.
