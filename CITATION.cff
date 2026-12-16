@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "Salient Features Studio for CVI"
+type: software
+repository-code: "https://github.com/mrhunsaker/Salient-features-for-CVI"
+abstract: >-
+  A local-first educational tool for generating high-contrast SVG and PNG
+  stimuli that emphasize one salient visual feature at a time for objects
+  used in CVI instruction.
+keywords:
+  - CVI
+  - visual accessibility
+  - salient features
+  - educational technology
+  - SVG
+  - Ollama
+  - Zensical
