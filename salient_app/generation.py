@@ -65,10 +65,12 @@ def provider_status() -> dict:
     return status
 
 
-def _request_json(url: str, headers: dict, payload: dict) -> dict:
+def _request_json(url: str, headers: dict, payload: dict, on_request: Callable[[], None] | None = None) -> dict:
     body = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(url, data=body, headers={**headers, "Content-Type": "application/json"}, method="POST")
     try:
+        if on_request:
+            on_request()
         with urllib.request.urlopen(request, timeout=180) as response:
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
@@ -93,7 +95,7 @@ def _extract_text(provider: str, data: dict) -> str:
     raise GenerationError("Unsupported AI provider.")
 
 
-def _call_provider(provider: str, prompt: str) -> str:
+def _call_provider(provider: str, prompt: str, on_request: Callable[[], None] | None = None) -> str:
     config = PROVIDERS[provider]
     model = os.getenv(config["model_env"], config["default_model"])
     if provider == "chatgpt":
@@ -108,7 +110,7 @@ def _call_provider(provider: str, prompt: str) -> str:
             raise GenerationError("OPENROUTER_API_KEY is missing from .env.")
         data = _request_json("https://openrouter.ai/api/v1/chat/completions",
             {"Authorization": f"Bearer {key}", "HTTP-Referer": "http://127.0.0.1:8765", "X-Title": "Salient Features Studio"},
-            {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2})
+            {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2}, on_request=on_request)
     elif provider == "claude":
         key = os.getenv("ANTHROPIC_API_KEY") or os.getenv("CLAUDE_API_KEY")
         if not key:
