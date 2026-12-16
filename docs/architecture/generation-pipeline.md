@@ -23,12 +23,14 @@ sequenceDiagram
     M-->>G: SVG with object-art and hidden feature groups
     G->>SVG: Validate whole object and each feature trace group
     SVG-->>G: Sanitized SVG; all feature groups hidden
-    G->>ZIP: Create clean base and one variant per feature
-    ZIP-->>API: Archive and manifest
-    API-->>UI: Job complete
+    G-->>API: Preview-ready event with clean base SVG
+    API-->>UI: Preview-ready event
     UI->>API: GET /api/generate/preview
     API-->>UI: Complete base SVG and manifest
     UI-->>E: Show unoutlined whole object immediately
+    G->>ZIP: Create clean base and one variant per feature
+    ZIP-->>API: Archive and manifest
+    API-->>UI: Job complete
     E->>UI: Toggle salient-feature controls
     UI->>UI: Show/hide traces over the same object art
     E->>UI: Download ZIP when ready
@@ -69,7 +71,7 @@ If the whole object or any feature group is missing, generation fails. It does n
 
 ### 5. How is the preview assembled?
 
-The completed job exposes `GET /api/generate/preview?job_id=...`. The browser loads the SVG's object-art group into the preview canvas and loads the feature groups as separate overlays. Every feature starts hidden, so the educator first sees the complete original object. Selecting a feature reveals only its matching trace group; clearing all feature selections restores the unoutlined object without another model request.
+As soon as the complete SVG passes validation, the background job stores the base SVG and exposes `GET /api/generate/preview?job_id=...`, while local PNG and ZIP packaging continues. The browser loads the SVG's object-art group into the preview canvas and loads the feature groups as separate overlays. Every feature starts hidden, so the educator first sees the complete original object. Selecting a feature reveals only its matching trace group; clearing all feature selections restores the unoutlined object without another model request.
 
 ### 6. How is the ZIP prepared?
 
@@ -87,5 +89,5 @@ The generator makes one prompt per object, not one prompt per feature. The JSON 
 - The model must correctly align every feature trace with the whole-object drawing; the app cannot independently infer whether the trace is accurate.
 - SVG sanitization is a defense-in-depth measure, not a guarantee that every malformed document is harmless.
 - A provider may truncate output or return prose instead of SVG.
-- The browser preview is available after the complete generation job succeeds; partial results are not streamed.
+- The whole-object preview is available as soon as the SVG passes validation; ZIP download remains unavailable until all PNG variants are packaged.
 
