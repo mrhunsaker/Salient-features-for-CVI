@@ -36,7 +36,7 @@
           <input id="dictionary-search" type="text" maxlength="120" placeholder="Search objects, aliases, or features">
           <button id="search-dictionary" class="button secondary" type="button">Search dictionary</button>
           <label for="object-select">Matching objects</label>
-          <select id="object-select"><option value="shell">Shell</option></select>
+          <select id="object-select"><option value="">Choose an approved object…</option></select>
           <div class="dictionary-actions">
             <button id="open-add-item" class="button primary" type="button">Add new item to dictionary</button>
             <button id="open-review-items" class="button secondary" type="button">Review dictionary candidates</button>
@@ -77,27 +77,6 @@
           <p id="draw-help" class="hint" aria-live="polite">Drawing is off. Select Start drawing, then use a mouse, touch, stylus, or keyboard arrow keys. Press Enter to finish and Escape to cancel.</p>
         </section>
 
-        <hr>
-        <section aria-labelledby="generate-title">
-          <h2 id="generate-title">4. Generate feature images</h2>
-          <label for="ai-provider">AI provider</label>
-          <select id="ai-provider">
-            <option value="chatgpt">ChatGPT / OpenAI API</option>
-            <option value="openrouter">OpenRouter</option>
-            <option value="claude">Claude</option>
-            <option value="gemini">Gemini</option>
-            <option value="ollama">Ollama (local)</option>
-          </select>
-          <p id="provider-status" class="hint" role="status" aria-live="polite">Checking configured providers…</p>
-          <button id="generate-stimuli" class="button primary" type="button">Generate images and download ZIP</button>
-          <section class="llm-activity" aria-labelledby="llm-activity-title">
-            <h3 id="llm-activity-title">LLM request activity</h3>
-            <p id="llm-activity-status" role="status" aria-live="polite">No generation request has been sent in this session.</p>
-            <ol id="llm-activity-log" aria-label="Provider request and response history"></ol>
-          </section>
-          <p class="hint">Creates one image per dictionary feature. The activity log records each request, provider response, model, feature, and exact prompt sent. Each ZIP contains matching SVG and high-resolution PNG files, plus a manifest. Provider usage may incur API charges.</p>
-        </section>
-
       </aside>
 
       <section class="preview-column" aria-label="Object preview and export">
@@ -105,22 +84,44 @@
           <div class="section-heading">
             <div>
               <p class="eyebrow">OBJECT PREVIEW</p>
-              <h2 id="preview-title">Shell</h2>
+              <h2 id="preview-title">No object selected</h2>
             </div>
             <span class="contrast-note">High-contrast view</span>
           </div>
           <div class="preview-wrap">
             <svg id="object-preview" viewBox="0 0 1000 700" role="img" aria-labelledby="svg-title svg-desc" tabindex="0">
-              <title id="svg-title">Shell with highlighted salient features</title>
-              <desc id="svg-desc">A shell illustration. Highlighted visual features are shown with thick outlines.</desc>
+              <title id="svg-title">Empty object preview</title>
+              <desc id="svg-desc">Choose an object from the dictionary to display its image and features.</desc>
               <rect width="1000" height="700" fill="#111111"></rect>
               <g id="object-art"></g>
               <g id="feature-overlays" aria-hidden="true"></g>
               <path id="active-stroke" class="active-stroke" d="" aria-hidden="true"></path>
             </svg>
           </div>
+          <section class="generation-controls" aria-labelledby="generate-title">
+            <div class="generation-toolbar">
+              <div class="provider-control">
+                <label for="ai-provider">AI provider</label>
+                <select id="ai-provider">
+                  <option value="chatgpt">ChatGPT / OpenAI API</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="claude">Claude</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="ollama">Ollama (local)</option>
+                </select>
+                <p id="provider-status" class="hint" role="status" aria-live="polite">Checking configured providers…</p>
+              </div>
+              <button id="generate-stimuli" class="button primary generate-button" type="button" disabled>Generate images and download ZIP</button>
+            </div>
+            <section class="llm-activity" aria-labelledby="llm-activity-title">
+              <h3 id="llm-activity-title">LLM processing activity</h3>
+              <p id="llm-activity-status" role="status" aria-live="polite">Idle · no prompt has been sent. Select an approved object, then click Generate images and download ZIP.</p>
+              <ol id="llm-activity-log" aria-label="Provider request and response history"></ol>
+            </section>
+            <p class="hint">The activity panel changes to “processing” when a request is dispatched to the selected provider. It then confirms the response and image preparation. The ZIP contains SVG and high-resolution PNG files plus a manifest. Provider usage may incur API charges.</p>
+          </section>
           <div class="preview-footer">
-            <p id="preview-status" role="status" aria-live="polite">Showing the shell and its salient features.</p>
+            <p id="preview-status" role="status" aria-live="polite">Choose an approved object to load its preview. No image-generation request has been sent.</p>
             <div class="export-actions">
               <button id="download-image" class="button primary" type="button">Download highlighted PNG</button>
               <button id="download-original" class="button secondary" type="button">Download object preview</button>
