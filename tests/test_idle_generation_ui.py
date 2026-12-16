@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class IdleGenerationUiTests(unittest.TestCase):
     def test_initial_preview_is_empty_and_generation_controls_are_beside_canvas(self):
         html = (ROOT / "salient_app" / "static" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('<option value="">Choose an approved object…</option>', html)
+        self.assertIn('<option value="" disabled selected>Choose an approved object…</option>', html)
         self.assertIn('<h2 id="preview-title">No object selected</h2>', html)
         self.assertIn('id="svg-title">Empty object preview</title>', html)
         preview = html.index('<section class="preview-column"')
