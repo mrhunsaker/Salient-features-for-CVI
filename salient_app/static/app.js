@@ -218,6 +218,58 @@
   });
   svg.addEventListener("pointercancel", finishDrawing);
 
+
+  // Import prompt-generated stimuli as editable candidates. The educator still
+  // supplies the image and traces outlines; text suggestions are never treated
+  // as verified image coordinates.
+  el("stimuli-upload").addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const payload = JSON.parse(String(reader.result));
+        const rows = Array.isArray(payload.stimuli) ? payload.stimuli : [];
+        if (!rows.length) throw new Error("The JSON must contain a non-empty stimuli array.");
+        let imported = 0;
+        rows.forEach((row) => {
+          const name = String(row.object_name || "").trim();
+          const candidates = Array.isArray(row.visual_features) ? row.visual_features : [];
+          const valid = candidates.filter(f => f && f.visual_only === true && String(f.label || "").trim());
+          if (!name || valid.length < 2 || valid.length > 3) return;
+          const id = String(row.id || name.toLowerCase().replace(/[^a-z0-9]+/g, "-")).replace(/[^a-z0-9-]/g, "");
+          if (!id) return;
+          const key = "generated-" + id;
+          objects[key] = {
+            name,
+            note: "AI-generated candidate features. Educator review is required. Upload a matching image, verify each detail is visible and useful for this learner, then trace the feature outlines.",
+            art: "",
+            features: valid.map((f, index) => ({
+              id: key + "-feature-" + (index + 1),
+              name: String(f.label).trim(),
+              path: ""
+            }))
+          };
+          let option = el("object-select").querySelector('option[value="' + key + '"]');
+          if (!option) {
+            option = document.createElement("option");
+            option.value = key;
+            el("object-select").append(option);
+          }
+          option.textContent = name + " (review)";
+          imported++;
+        });
+        if (!imported) throw new Error("No valid stimuli found. Each item needs an object_name and 2–3 visual_features with visual_only: true.");
+        const first = Object.keys(objects).filter(key => key.startsWith("generated-")).slice(-imported)[0];
+        loadObject(first);
+        setPreviewStatus(imported + " candidate object(s) imported. Review descriptions, upload the matching image, and trace each outline before use.");
+      } catch (error) {
+        setPreviewStatus("Could not import stimuli JSON: " + error.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+
   el("object-select").addEventListener("change", (event) => loadObject(event.target.value));
   el("draw-toggle").addEventListener("click", () => {
     drawing = !drawing;
