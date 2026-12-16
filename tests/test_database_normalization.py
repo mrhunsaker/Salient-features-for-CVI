@@ -23,6 +23,7 @@ class DictionaryNormalizationTests(unittest.TestCase):
                 db.execute("INSERT INTO aliases(object_id,alias) VALUES(?,?)", ("test-object", "Cup"))
                 db.execute("INSERT INTO aliases(object_id,alias) VALUES(?,?)", ("test-object", "cup"))
                 _reindex(db)
+                db.execute("INSERT OR REPLACE INTO metadata VALUES('schema_version','1')")
 
             initialize_database(path=database)
 
