@@ -157,8 +157,8 @@ def _build_prompt(template: dict, entry: dict) -> str:
 
 def _clean_svg(raw: str, features: list[dict]) -> bytes:
     raw = raw.strip()
-    raw = re.sub(r"^`{3}(?:svg|xml)?\\s*", "", raw, flags=re.IGNORECASE)
-    raw = re.sub(r"\\s*`{3}$", "", raw)
+    raw = re.sub(r"^`{3}(?:svg|xml)?\s*", "", raw, flags=re.IGNORECASE)
+    raw = re.sub(r"\s*`{3}$", "", raw)
     start, end = raw.find("<svg"), raw.rfind("</svg>")
     if start < 0 or end < 0:
         raise GenerationError("The model did not return a complete SVG document.")
