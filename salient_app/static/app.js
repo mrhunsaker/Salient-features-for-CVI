@@ -64,7 +64,8 @@
   const activeStroke = el("active-stroke");
   let current = "shell";
   let customImage = null;
-  let customName = "";\n  let customOutlineColor = RED;
+  let customName = "";
+  let customOutlineColor = RED;
   let features = [];
   let drawing = false;
   let points = [];
