@@ -92,7 +92,8 @@ For every proposed feature:
 7. **Learner relevance:** Is it useful for this learner and this instructional objective?
 
 Reject or rewrite a candidate when any answer is no or uncertain. Do not force the current two-to-three-feature generation limit; use only the number of features that are genuinely clear and useful. If fewer than two qualify, keep the object in the candidate bank until the workflow supports fewer-feature sets or the entry can be appropriately revised.
-\n## Instructional use
+
+## Instructional use
 
 A feature image can support activities such as:
 
