@@ -13,7 +13,7 @@ flowchart LR
     U[Educator] --> B[Browser UI]
     B -->|GET dictionary/config| S[Local Python server]
     B -->|POST object + provider| S
-    S --> D[(Dictionary JSON)]
+    S <--> D[(Local SQLite + FTS5)]
     S --> P[Prompt template]
     S --> A[Provider adapter]
     A -->|HTTPS API| H[Hosted model]
@@ -29,7 +29,44 @@ flowchart LR
     B --> DL[Downloaded archive]
 ```
 
-## Repository layout
+## Local SQLite database and dictionary workflow
+
+The application uses a persistent, per-user SQLite database as its runtime source of truth. Python's built-in `sqlite3` module is used; no separate database server or installer is required. The bundled JSON dictionary seeds a new local database and remains the portable import/export format.
+
+```mermaid
+flowchart TD
+    A[PyInstaller application] --> B[Python server and sqlite3]
+    B <--> C[(Local SQLite database)]
+    C --> D[Objects]
+    C --> E[Features and review status]
+    C --> F[Aliases and provenance]
+    C <--> G[FTS5 full-text index]
+    H[Bundled JSON dictionary] -->|First launch seed| C
+    I[Import JSON] --> C
+    C -->|Export JSON| J[Portable dictionary backup]
+    K[Dictionary search] --> G
+    L[Add new item form] -->|Validated submission| C
+    C --> M[Educator-approved records]
+    M --> N[Image-generation prompt builder]
+```
+
+### Database locations
+
+| Platform | Persistent location |
+|---|---|
+| Windows | `%LOCALAPPDATA%\\SalientFeatures\\salient_features.db` |
+| Linux | `$XDG_CONFIG_HOME/SalientFeatures/salient_features.db`, or `~/.config/SalientFeatures/salient_features.db` when XDG_CONFIG_HOME is unset |
+| macOS | `~/Library/Application Support/SalientFeatures/salient_features.db` |
+
+The database is stored outside the executable bundle and PyInstaller extraction directory. Application upgrades therefore do not replace user-created entries or educator review decisions. The application creates the directory and database on first launch.
+
+### Search, add, import, and export
+
+SQLite FTS5 indexes object names, aliases, categories, and feature descriptions. The dictionary search endpoint queries this index and returns both approved entries and review-only candidates. The **Add new item to dictionary** form requires an object name, category, description, source/provenance, and at least one candidate feature description. New submissions are saved as unapproved candidates; they do not become generation-eligible automatically.
+
+The **Export dictionary JSON** action exports approved entries and candidates. **Import dictionary JSON** adds records whose identifiers are not already present and preserves existing local records rather than overwriting educator edits. Keep exported JSON backups in a separate safe location.
+
+\n## Repository layout
 
 | Path | Responsibility |
 |---|---|
@@ -57,7 +94,7 @@ flowchart LR
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/api/config` | Returns provider configured status, model names, and default provider |
-| GET | `/api/dictionary` | Returns dictionary entries for the object selector |
+| GET | `/api/dictionary` | Returns approved entries and all local dictionary items |\n| GET | `/api/dictionary/search?q=` | FTS5 search across names, aliases, categories, and features |\n| GET | `/api/dictionary/export` | Exports the local dictionary as JSON |\n| POST | `/api/dictionary/items` | Adds a validated review-only candidate |\n| POST | `/api/dictionary/import` | Imports JSON without overwriting existing records |
 | POST | `/api/generate` | Accepts object and provider identifiers; returns a ZIP |
 
 The generation request is intentionally small. It accepts identifiers, not arbitrary prompts, filesystem paths, output paths, or provider URLs.
