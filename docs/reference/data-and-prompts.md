@@ -2,13 +2,16 @@
 
 ## Dictionary
 
-`data/salient_features_dictionary.json` is the source of truth for object entries and feature metadata. See [Dictionary and feature data model](../architecture/feature-data-model.md).
+`data/salient_features_dictionary.json` is the source of truth for object entries and feature metadata. It separates educator-approved `entries` from the imported, unreviewed `candidate_entries` bank. Only approved `entries` are exposed to the current object selector and generator. See [Dictionary and feature data model](../architecture/feature-data-model.md).
 
 ## Image prompt
 
 `prompts/generate_image.json` contains:
 - System-level generation instructions.
 - Canvas and background requirements.
+- Salient-feature quality criteria (direct visibility, visual specificity, discriminative value, stability, distinctness, isolatability, and learner-specific relevance).
+- Explicit exclusions for function, sound, smell, taste, touch-only texture, inferred purpose, and contextual clues.
+- A rule that the model renders the educator-selected feature and must not choose, invent, or substitute features.
 - Object illustration constraints.
 - Feature-outline requirements.
 - Consistency requirements across variants.
@@ -32,4 +35,4 @@ The ZIP is generated in memory and returned as a download. It is not written int
 
 ## Attribution and limitations
 
-The source metadata records the Salient Features Collaborative website and related PCVIS article. The current entries are not a complete copy of the interactive dictionary. See the [salient feature concept guide](../concepts/salient-features.md) for interpretation and source context.
+The source metadata records the Salient Features Collaborative website and related PCVIS article. The imported candidate bank is based on a user-supplied Markdown export; its original row phrases are retained, but the import is not independently verified as a complete or verbatim copy of the original interactive dictionary. Candidate records are unreviewed and are not generation-ready. See the [salient feature concept guide](../concepts/salient-features.md) for interpretation and source context.

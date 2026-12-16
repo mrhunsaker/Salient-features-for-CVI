@@ -190,14 +190,14 @@ Documentation sections:
 
 ## Dictionary and provenance
 
-The current starter dictionary contains shell, train, cat, mug, and elephant. Some are app-authored illustrative examples; cat and elephant examples are source-linked to the related PCVIS article. The interactive dictionary hosted by the Salient Features Collaborative could not be fully extracted. The current JSON explicitly records partial extraction status and must not be described as a complete or verbatim transcription.
+The approved starter dictionary contains shell, train, cat, mug, and elephant. In addition, the JSON now contains an imported candidate bank from the user-supplied `dictionary.md`: 476 source rows consolidated into 417 object candidates with 1,245 candidate feature phrases. Repeated object names and alternate phrasings are consolidated while original feature phrases are retained. These imported candidates are explicitly marked unreviewed and are not exposed to the generator. They must be checked against the actual image and learner's instructional purpose before promotion into the approved `entries` collection. The import is based on the supplied export; it is not independently verified as a complete or verbatim extraction of the original interactive dictionary. The original source metadata continues to record that the Wix site's interactive content was not fully accessible during the earlier extraction.
 
 Sources and context:
 
 - [Salient Features Collaborative](https://cvicollaborative.wixsite.com/salientfeatures)
 - [PCVIS — Salient Features and Comparative Thought](https://pcvis.vision/educators-and-therapists/salient-features-and-comparative-thought/)
 
-See [data and prompt reference](docs/reference/data-and-prompts.md) for schema and provenance guidance.
+See [data and prompt reference](docs/reference/data-and-prompts.md), [candidate curation guidance](docs/concepts/salient-features.md#imported-dictionary-candidate-bank), and [data model](docs/architecture/feature-data-model.md) for schema, review, and provenance guidance.
 
 ## Repository map
 

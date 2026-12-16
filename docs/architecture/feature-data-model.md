@@ -9,7 +9,9 @@ The file contains:
 - Source provenance and extraction limitations.
 - A methodology definition and include/exclude guidance.
 - Recommended feature count and learner-specificity principle.
-- Object entries and their feature records.
+- Approved object entries and their feature records.
+- A separate imported `candidate_entries` bank containing unreviewed source suggestions and original source variants.
+- `source_datasets` provenance for imported source files.
 - Review requirements.
 
 ## Object entry
@@ -39,12 +41,21 @@ A simplified entry:
 | `id` | Stable machine identifier used by UI and output paths |
 | `label` | Human-readable object or feature name |
 | `status` | Provenance classification for the entry |
-| `visual_features` | Candidate feature records for that object |
+| `visual_features` | Educator-reviewed visual feature records eligible for generation |
 | `description` | Expanded visual description used in prompt assembly |
 | `visual_only` | Eligibility flag checked by the generator |
 | `source_note` | Optional explanatory provenance note |
 
 Feature IDs should be stable, lowercase, and hyphen-separated. Changing an ID changes archive filenames and may affect downstream references.
+
+## Imported candidate entries
+
+`candidate_entries` stores the user-supplied dictionary export without treating every row as approved instructional content. Repeated object names are consolidated; alternate spellings are kept in `aliases`; original feature phrases are kept in `source_variants`; and split phrases are stored as `candidate_features` with `review_status: unreviewed` and `visual_only: null`. These are editorial candidates only. The current server loads only `entries` for the object selector and generation endpoint, so candidate records cannot be generated directly.
+
+To promote a candidate, an educator must inspect the actual image, revise each phrase into a specific observable visual description, confirm discriminative and learner-specific value, and add approved records to `entries` with `visual_only: true`. Record provenance and review status. Do not simply copy candidate phrases into `visual_features`.
+
+
+The current import contains **476 source rows**, consolidated into **417 object candidates** and **1,245 candidate feature phrases**. These counts describe the supplied file's records after the import's simple normalization; they do not establish that the source export is complete or authoritative.
 
 ## Entry eligibility
 
@@ -52,7 +63,7 @@ The current generator requires between two and three feature records, and every 
 
 ## Provenance status
 
-Current records use:
+Current approved records use:
 - `illustrative_app_example` for app-authored starter examples.
 - `source_linked_reference_example` for examples associated with the cited PCVIS article.
 
