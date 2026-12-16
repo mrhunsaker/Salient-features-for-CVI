@@ -1,12 +1,14 @@
-# Build from the repository root with: pyinstaller --clean --noconfirm SalientFeatures.spec
-from PyInstaller.utils.hooks import collect_data_files
-
+# Build from the repository root with: uv run pyinstaller --clean --noconfirm SalientFeatures.spec
 a = Analysis(
     ["salient_app/server.py"],
     pathex=["."],
     binaries=[],
-    datas=[("salient_app/static", "salient_app/static")],
-    hiddenimports=[],
+    datas=[
+        ("salient_app/static", "salient_app/static"),
+        ("data", "data"),
+        ("prompts", "prompts"),
+    ],
+    hiddenimports=["cairosvg", "cairosvg.surface", "cairosvg.parser", "cairosvg.css"],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
