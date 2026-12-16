@@ -295,7 +295,7 @@
   });
 
 
-  el("object-select").addEventListener("change", (event) => loadObject(event.target.value));
+  el("object-select").addEventListener("change", (event) => { if (event.target.value) loadObject(event.target.value); });
 
   // Search the local FTS5 index across approved and review-only records.
   el("search-dictionary").addEventListener("click", async () => {
@@ -801,17 +801,9 @@
       const result = await monitorGenerationJob(started.job_id);
       el("llm-activity-status").textContent = "Complete · " + (result.manifest?.variants?.length || 0) + " feature image(s) generated. The ZIP download is starting.";
       el("llm-activity-status").classList.remove("is-processing");
-      const downloadResponse = await fetch("/api/generate/download?job_id=" + encodeURIComponent(started.job_id));
-      if (!downloadResponse.ok) throw new Error("Images were generated, but the ZIP download could not be retrieved.");
-      const archive = await downloadResponse.blob();
-      const url = URL.createObjectURL(archive);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "salient-features-" + objectId + ".zip";
-      document.body.append(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      // Let the browser handle the Content-Disposition download directly.
+      // This avoids short-lived blob URLs and synthetic-anchor timing issues.
+      window.location.assign("/api/generate/download?job_id=" + encodeURIComponent(started.job_id));
       setPreviewStatus("Generated and downloaded the SVG + PNG feature-image ZIP for " + objects[objectId].name + ".");
     } catch (error) {
       el("llm-activity-status").textContent = "Generation failed · " + error.message;
