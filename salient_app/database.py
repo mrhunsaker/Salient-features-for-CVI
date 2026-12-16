@@ -50,13 +50,14 @@ def _insert(db, entry, approved=False):
     for i,f in enumerate(feats if isinstance(feats,list) else [],1):
         if not isinstance(f,dict) or not str(f.get("label") or "").strip(): continue
         visual=f.get("visual_only")
+        feature_review_status = str(f.get("review_status") or ("approved" if approved else "unreviewed"))
+        eligible = approved and visual is True and feature_review_status == "approved"
         db.execute("""INSERT OR IGNORE INTO features
             (id,object_id,label,description,visual_only,review_status,source_text,approved_for_generation)
             VALUES(?,?,?,?,?,?,?,?)""",
             (str(f.get("id") or f"{oid}-feature-{i}"),oid,str(f["label"]).strip(),
              str(f.get("description") or ""),None if visual is None else int(bool(visual)),
-             str(f.get("review_status") or ("approved" if approved else "unreviewed")),
-             str(f.get("source_text") or ""),int(approved and visual is True)))
+             feature_review_status, str(f.get("source_text") or ""), int(eligible)))
     for alias in entry.get("aliases",[]):
         if str(alias).strip(): db.execute("INSERT OR IGNORE INTO aliases VALUES(?,?)",(oid,str(alias).strip()))
 
