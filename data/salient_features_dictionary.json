@@ -182,27 +182,13 @@
       "source_file": "dictionary.md",
       "source_description": "A user-supplied Markdown table of object names and suggested salient features. Repeated object names and alternate phrasings are retained as source variants and consolidated into candidate entries.",
       "record_count": 476,
-      "consolidated_object_count": 429,
+      "consolidated_object_count": 417,
       "extraction_status": "user_supplied_complete_file",
       "attribution_note": "Imported from the file supplied by the repository owner in this project conversation. No external ownership or license is asserted by this metadata.",
       "processing_note": "Feature phrases are split on commas and semicolons for candidate browsing. Original row text is preserved in source_variants. Candidates are not educator-approved and are not automatically eligible for image generation."
     }
   ],
   "candidate_entries": [
-    {
-      "id": "candidate-zebra-long-face-mane-stripes",
-      "label": "Zebra long face; mane; stripes",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Zebra long face; mane; stripes"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
     {
       "id": "candidate-zebra",
       "label": "Zebra",
@@ -215,20 +201,41 @@
       "candidate_features": [
         {
           "id": "zebra-candidate-01",
+          "label": "long face",
+          "source_text": "long face",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "zebra-candidate-02",
+          "label": "mane",
+          "source_text": "mane",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "zebra-candidate-03",
+          "label": "stripes",
+          "source_text": "stripes",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "zebra-candidate-04",
           "label": "black and white stripes",
           "source_text": "black and white stripes",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "zebra-candidate-02",
+          "id": "zebra-candidate-05",
           "label": "hooves",
           "source_text": "hooves",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "zebra-candidate-03",
+          "id": "zebra-candidate-06",
           "label": "black nose",
           "source_text": "black nose",
           "visual_only": null,
@@ -236,6 +243,7 @@
         }
       ],
       "source_variants": [
+        "long face; mane; stripes",
         "black and white stripes, hooves, black nose"
       ]
     },
@@ -1920,17 +1928,39 @@
       ]
     },
     {
-      "id": "candidate-tiger-whiskers-stripes-paws",
-      "label": "Tiger whiskers, stripes; paws",
+      "id": "candidate-tiger",
+      "label": "Tiger",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Tiger whiskers, stripes; paws"
+        "Tiger"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "tiger-candidate-01",
+          "label": "whiskers",
+          "source_text": "whiskers",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "tiger-candidate-02",
+          "label": "stripes",
+          "source_text": "stripes",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "tiger-candidate-03",
+          "label": "paws",
+          "source_text": "paws",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "whiskers, stripes; paws"
       ]
     },
     {
@@ -2239,17 +2269,39 @@
       ]
     },
     {
-      "id": "candidate-swing-set-chains-curved-seats-beam",
-      "label": "Swing Set chains, curved seats, beam",
+      "id": "candidate-swing-set",
+      "label": "Swing Set",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Swing Set chains, curved seats, beam"
+        "Swing Set"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "swing-set-candidate-01",
+          "label": "chains",
+          "source_text": "chains",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "swing-set-candidate-02",
+          "label": "curved seats",
+          "source_text": "curved seats",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "swing-set-candidate-03",
+          "label": "beam",
+          "source_text": "beam",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "chains, curved seats, beam"
       ]
     },
     {
@@ -2826,17 +2878,39 @@
       ]
     },
     {
-      "id": "candidate-spoon-long-skinny-handle-curved-scoop",
-      "label": "Spoon long, skinny handle; curved scoop",
+      "id": "candidate-spoon",
+      "label": "Spoon",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Spoon long, skinny handle; curved scoop"
+        "Spoon"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "spoon-candidate-01",
+          "label": "long",
+          "source_text": "long",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "spoon-candidate-02",
+          "label": "skinny handle",
+          "source_text": "skinny handle",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "spoon-candidate-03",
+          "label": "curved scoop",
+          "source_text": "curved scoop",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "long, skinny handle; curved scoop"
       ]
     },
     {
@@ -3483,17 +3557,32 @@
       ]
     },
     {
-      "id": "candidate-slide-ladder-chute",
-      "label": "Slide ladder, chute",
+      "id": "candidate-slide",
+      "label": "Slide",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Slide ladder, chute"
+        "Slide"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "slide-candidate-01",
+          "label": "ladder",
+          "source_text": "ladder",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "slide-candidate-02",
+          "label": "chute",
+          "source_text": "chute",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "ladder, chute"
       ]
     },
     {
@@ -3756,17 +3845,32 @@
       ]
     },
     {
-      "id": "candidate-sink-faucet-basin",
-      "label": "Sink faucet, basin",
+      "id": "candidate-sink",
+      "label": "Sink",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Sink faucet, basin"
+        "Sink"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "sink-candidate-01",
+          "label": "faucet",
+          "source_text": "faucet",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "sink-candidate-02",
+          "label": "basin",
+          "source_text": "basin",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "faucet, basin"
       ]
     },
     {
@@ -3842,17 +3946,39 @@
       ]
     },
     {
-      "id": "candidate-shoe-laces-tongue-sole",
-      "label": "Shoe laces, tongue, sole",
+      "id": "candidate-shoe",
+      "label": "Shoe",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Shoe laces, tongue, sole"
+        "Shoe"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "shoe-candidate-01",
+          "label": "laces",
+          "source_text": "laces",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "shoe-candidate-02",
+          "label": "tongue",
+          "source_text": "tongue",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "shoe-candidate-03",
+          "label": "sole",
+          "source_text": "sole",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "laces, tongue, sole"
       ]
     },
     {
@@ -3892,17 +4018,39 @@
       ]
     },
     {
-      "id": "candidate-shark-pointy-teeth-gills-pointy-dorsal-fin",
-      "label": "Shark pointy teeth; gills; pointy dorsal fin",
+      "id": "candidate-shark",
+      "label": "Shark",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Shark pointy teeth; gills; pointy dorsal fin"
+        "Shark"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "shark-candidate-01",
+          "label": "pointy teeth",
+          "source_text": "pointy teeth",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "shark-candidate-02",
+          "label": "gills",
+          "source_text": "gills",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "shark-candidate-03",
+          "label": "pointy dorsal fin",
+          "source_text": "pointy dorsal fin",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "pointy teeth; gills; pointy dorsal fin"
       ]
     },
     {
@@ -4079,20 +4227,6 @@
       ]
     },
     {
-      "id": "candidate-scissors-two-looped-handles-blade",
-      "label": "Scissors two looped handles; blade",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Scissors two looped handles; blade"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-scissors",
       "label": "Scissors",
       "status": "source_dictionary_candidate",
@@ -4104,13 +4238,27 @@
       "candidate_features": [
         {
           "id": "scissors-candidate-01",
+          "label": "two looped handles",
+          "source_text": "two looped handles",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "scissors-candidate-02",
+          "label": "blade",
+          "source_text": "blade",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "scissors-candidate-03",
           "label": "two handles",
           "source_text": "two handles",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "scissors-candidate-02",
+          "id": "scissors-candidate-04",
           "label": "blades",
           "source_text": "blades",
           "visual_only": null,
@@ -4118,6 +4266,7 @@
         }
       ],
       "source_variants": [
+        "two looped handles; blade",
         "two handles, blades"
       ]
     },
@@ -4375,17 +4524,32 @@
       ]
     },
     {
-      "id": "candidate-ruler-long-rectangle-lines-for-measuring",
-      "label": "Ruler long rectangle, lines for measuring",
+      "id": "candidate-ruler",
+      "label": "Ruler",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Ruler long rectangle, lines for measuring"
+        "Ruler"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "ruler-candidate-01",
+          "label": "long rectangle",
+          "source_text": "long rectangle",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "ruler-candidate-02",
+          "label": "lines for measuring",
+          "source_text": "lines for measuring",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "long rectangle, lines for measuring"
       ]
     },
     {
@@ -5088,31 +5252,61 @@
       ]
     },
     {
-      "id": "candidate-pumpkin-orange-round-body-stem",
-      "label": "Pumpkin orange round body, stem",
+      "id": "candidate-pumpkin",
+      "label": "Pumpkin",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Pumpkin orange round body, stem"
+        "Pumpkin"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "pumpkin-candidate-01",
+          "label": "orange round body",
+          "source_text": "orange round body",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "pumpkin-candidate-02",
+          "label": "stem",
+          "source_text": "stem",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "orange round body, stem"
       ]
     },
     {
-      "id": "candidate-pull-up-waistband-leg-cuffs",
-      "label": "Pull-up waistband, leg cuffs",
+      "id": "candidate-pull-up",
+      "label": "Pull-up",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Pull-up waistband, leg cuffs"
+        "Pull-up"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "pull-up-candidate-01",
+          "label": "waistband",
+          "source_text": "waistband",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "pull-up-candidate-02",
+          "label": "leg cuffs",
+          "source_text": "leg cuffs",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "waistband, leg cuffs"
       ]
     },
     {
@@ -5441,17 +5635,32 @@
       ]
     },
     {
-      "id": "candidate-pig-curly-tail-snout",
-      "label": "Pig curly tail, snout",
+      "id": "candidate-pig",
+      "label": "Pig",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Pig curly tail, snout"
+        "Pig"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "pig-candidate-01",
+          "label": "curly tail",
+          "source_text": "curly tail",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "pig-candidate-02",
+          "label": "snout",
+          "source_text": "snout",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "curly tail, snout"
       ]
     },
     {
@@ -5549,17 +5758,32 @@
       ]
     },
     {
-      "id": "candidate-pencil-eraser-tip",
-      "label": "Pencil eraser, tip",
+      "id": "candidate-pencil",
+      "label": "Pencil",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Pencil eraser, tip"
+        "Pencil"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "pencil-candidate-01",
+          "label": "eraser",
+          "source_text": "eraser",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "pencil-candidate-02",
+          "label": "tip",
+          "source_text": "tip",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "eraser, tip"
       ]
     },
     {
@@ -6982,20 +7206,6 @@
       ]
     },
     {
-      "id": "candidate-marker-long-cylinder-cap",
-      "label": "Marker long cylinder; cap",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Marker long cylinder; cap"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-marker",
       "label": "Marker",
       "status": "source_dictionary_candidate",
@@ -7007,27 +7217,35 @@
       "candidate_features": [
         {
           "id": "marker-candidate-01",
+          "label": "long cylinder",
+          "source_text": "long cylinder",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "marker-candidate-02",
+          "label": "cap",
+          "source_text": "cap",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "marker-candidate-03",
           "label": "Tip",
           "source_text": "Tip",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "marker-candidate-02",
+          "id": "marker-candidate-04",
           "label": "Cylinder",
           "source_text": "Cylinder",
-          "visual_only": null,
-          "review_status": "unreviewed"
-        },
-        {
-          "id": "marker-candidate-03",
-          "label": "Cap",
-          "source_text": "Cap",
           "visual_only": null,
           "review_status": "unreviewed"
         }
       ],
       "source_variants": [
+        "long cylinder; cap",
         "Tip, Cylinder, Cap"
       ]
     },
@@ -8094,31 +8312,46 @@
       ]
     },
     {
-      "id": "candidate-jack-o-lantern-orange-triangle-eyes-triangle-nose-mouth",
-      "label": "Jack 'O Lantern orange, triangle eyes, triangle nose, mouth",
+      "id": "candidate-jack-o-lantern",
+      "label": "Jack 'O Lantern",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Jack 'O Lantern orange, triangle eyes, triangle nose, mouth"
+        "Jack 'O Lantern"
       ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
-      "id": "candidate-ipad-rectangle-screen-round-home-button",
-      "label": "iPad rectangle screen, round home button",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "iPad rectangle screen, round home button"
+      "candidate_features": [
+        {
+          "id": "jack-o-lantern-candidate-01",
+          "label": "orange",
+          "source_text": "orange",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "jack-o-lantern-candidate-02",
+          "label": "triangle eyes",
+          "source_text": "triangle eyes",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "jack-o-lantern-candidate-03",
+          "label": "triangle nose",
+          "source_text": "triangle nose",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "jack-o-lantern-candidate-04",
+          "label": "mouth",
+          "source_text": "mouth",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
       ],
-      "candidate_features": [],
       "source_variants": [
-        ""
+        "orange, triangle eyes, triangle nose, mouth"
       ]
     },
     {
@@ -8133,27 +8366,41 @@
       "candidate_features": [
         {
           "id": "ipad-candidate-01",
+          "label": "rectangle screen",
+          "source_text": "rectangle screen",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "ipad-candidate-02",
+          "label": "round home button",
+          "source_text": "round home button",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "ipad-candidate-03",
           "label": "screen",
           "source_text": "screen",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "ipad-candidate-02",
+          "id": "ipad-candidate-04",
           "label": "home button",
           "source_text": "home button",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "ipad-candidate-03",
+          "id": "ipad-candidate-05",
           "label": "Rectangle",
           "source_text": "Rectangle",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "ipad-candidate-04",
+          "id": "ipad-candidate-06",
           "label": "light up screen",
           "source_text": "light up screen",
           "visual_only": null,
@@ -8161,6 +8408,7 @@
         }
       ],
       "source_variants": [
+        "rectangle screen, round home button",
         "screen, home button",
         "Rectangle, light up screen"
       ]
@@ -8319,17 +8567,39 @@
       ]
     },
     {
-      "id": "candidate-horse-long-nose-mane-bushy-tail",
-      "label": "Horse long nose, mane, bushy tail",
+      "id": "candidate-horse",
+      "label": "Horse",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Horse long nose, mane, bushy tail"
+        "Horse"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "horse-candidate-01",
+          "label": "long nose",
+          "source_text": "long nose",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "horse-candidate-02",
+          "label": "mane",
+          "source_text": "mane",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "horse-candidate-03",
+          "label": "bushy tail",
+          "source_text": "bushy tail",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "long nose, mane, bushy tail"
       ]
     },
     {
@@ -8819,17 +9089,32 @@
       ]
     },
     {
-      "id": "candidate-hairbrush-long-handle-large-bristles",
-      "label": "Hairbrush long handle; large bristles",
+      "id": "candidate-hairbrush",
+      "label": "Hairbrush",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Hairbrush long handle; large bristles"
+        "Hairbrush"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "hairbrush-candidate-01",
+          "label": "long handle",
+          "source_text": "long handle",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "hairbrush-candidate-02",
+          "label": "large bristles",
+          "source_text": "large bristles",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "long handle; large bristles"
       ]
     },
     {
@@ -9180,17 +9465,32 @@
       ]
     },
     {
-      "id": "candidate-glove-wrist-five-fingers",
-      "label": "Glove wrist; five fingers",
+      "id": "candidate-glove",
+      "label": "Glove",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Glove wrist; five fingers"
+        "Glove"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "glove-candidate-01",
+          "label": "wrist",
+          "source_text": "wrist",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "glove-candidate-02",
+          "label": "five fingers",
+          "source_text": "five fingers",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "wrist; five fingers"
       ]
     },
     {
@@ -9252,20 +9552,6 @@
       ]
     },
     {
-      "id": "candidate-giraffe-long-neck-long-legs-patches",
-      "label": "Giraffe long neck, long legs, patches",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Giraffe long neck, long legs, patches"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-giraffe",
       "label": "Giraffe",
       "status": "source_dictionary_candidate",
@@ -9284,49 +9570,94 @@
         },
         {
           "id": "giraffe-candidate-02",
-          "label": "brown patches",
-          "source_text": "brown patches",
+          "label": "long legs",
+          "source_text": "long legs",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
           "id": "giraffe-candidate-03",
-          "label": "long legs",
-          "source_text": "long legs",
+          "label": "patches",
+          "source_text": "patches",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "giraffe-candidate-04",
+          "label": "brown patches",
+          "source_text": "brown patches",
           "visual_only": null,
           "review_status": "unreviewed"
         }
       ],
       "source_variants": [
+        "long neck, long legs, patches",
         "long neck, brown patches, long legs"
       ]
     },
     {
-      "id": "candidate-gate-hinges-latch-post",
-      "label": "Gate hinges, latch, post",
+      "id": "candidate-gate",
+      "label": "Gate",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Gate hinges, latch, post"
+        "Gate"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "gate-candidate-01",
+          "label": "hinges",
+          "source_text": "hinges",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "gate-candidate-02",
+          "label": "latch",
+          "source_text": "latch",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "gate-candidate-03",
+          "label": "post",
+          "source_text": "post",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "hinges, latch, post"
       ]
     },
     {
-      "id": "candidate-garden-hose-long-hose-nozzle",
-      "label": "Garden Hose long hose; nozzle",
+      "id": "candidate-garden-hose",
+      "label": "Garden Hose",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Garden Hose long hose; nozzle"
+        "Garden Hose"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "garden-hose-candidate-01",
+          "label": "long hose",
+          "source_text": "long hose",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "garden-hose-candidate-02",
+          "label": "nozzle",
+          "source_text": "nozzle",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "long hose; nozzle"
       ]
     },
     {
@@ -9366,20 +9697,6 @@
       ]
     },
     {
-      "id": "candidate-garbage-can-base-with-flat-sides-rim",
-      "label": "Garbage Can base with flat sides; rim",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Garbage Can base with flat sides; rim"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-garbage-can",
       "label": "Garbage Can",
       "status": "source_dictionary_candidate",
@@ -9391,6 +9708,20 @@
       "candidate_features": [
         {
           "id": "garbage-can-candidate-01",
+          "label": "base with flat sides",
+          "source_text": "base with flat sides",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "garbage-can-candidate-02",
+          "label": "rim",
+          "source_text": "rim",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "garbage-can-candidate-03",
           "label": "Long cylinder base lid on top",
           "source_text": "Long cylinder base lid on top",
           "visual_only": null,
@@ -9398,6 +9729,7 @@
         }
       ],
       "source_variants": [
+        "base with flat sides; rim",
         "Long cylinder base lid on top"
       ]
     },
@@ -9547,17 +9879,39 @@
       ]
     },
     {
-      "id": "candidate-fork-long-skinny-handle-pointy-tines",
-      "label": "Fork long, skinny handle; pointy tines",
+      "id": "candidate-fork",
+      "label": "Fork",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Fork long, skinny handle; pointy tines"
+        "Fork"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "fork-candidate-01",
+          "label": "long",
+          "source_text": "long",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "fork-candidate-02",
+          "label": "skinny handle",
+          "source_text": "skinny handle",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "fork-candidate-03",
+          "label": "pointy tines",
+          "source_text": "pointy tines",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "long, skinny handle; pointy tines"
       ]
     },
     {
@@ -10120,20 +10474,6 @@
       ]
     },
     {
-      "id": "candidate-fan-base-blade-cage",
-      "label": "Fan base; blade; cage",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Fan base; blade; cage"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-fan",
       "label": "Fan",
       "status": "source_dictionary_candidate",
@@ -10145,13 +10485,27 @@
       "candidate_features": [
         {
           "id": "fan-candidate-01",
+          "label": "base",
+          "source_text": "base",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "fan-candidate-02",
+          "label": "blade",
+          "source_text": "blade",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "fan-candidate-03",
           "label": "cage",
           "source_text": "cage",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "fan-candidate-02",
+          "id": "fan-candidate-04",
           "label": "blades",
           "source_text": "blades",
           "visual_only": null,
@@ -10159,6 +10513,7 @@
         }
       ],
       "source_variants": [
+        "base; blade; cage",
         "cage, blades"
       ]
     },
@@ -10394,17 +10749,39 @@
       ]
     },
     {
-      "id": "candidate-elephant-long-trunk-pointy-tusks-large-floppy-ears",
-      "label": "Elephant long trunk; pointy tusks; large floppy ears",
+      "id": "candidate-elephant",
+      "label": "Elephant",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Elephant long trunk; pointy tusks; large floppy ears"
+        "Elephant"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "elephant-candidate-01",
+          "label": "long trunk",
+          "source_text": "long trunk",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "elephant-candidate-02",
+          "label": "pointy tusks",
+          "source_text": "pointy tusks",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "elephant-candidate-03",
+          "label": "large floppy ears",
+          "source_text": "large floppy ears",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "long trunk; pointy tusks; large floppy ears"
       ]
     },
     {
@@ -10581,17 +10958,32 @@
       ]
     },
     {
-      "id": "candidate-dresser-drawers-knobs",
-      "label": "Dresser drawers, knobs",
+      "id": "candidate-dresser",
+      "label": "Dresser",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Dresser drawers, knobs"
+        "Dresser"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "dresser-candidate-01",
+          "label": "drawers",
+          "source_text": "drawers",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "dresser-candidate-02",
+          "label": "knobs",
+          "source_text": "knobs",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "drawers, knobs"
       ]
     },
     {
@@ -10631,20 +11023,6 @@
       ]
     },
     {
-      "id": "candidate-door-rectangle-shape-knob-handle-bar-hinges",
-      "label": "Door rectangle shape, knob / handle / bar, hinges",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Door rectangle shape, knob / handle / bar, hinges"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-door",
       "label": "Door",
       "status": "source_dictionary_candidate",
@@ -10656,20 +11034,34 @@
       "candidate_features": [
         {
           "id": "door-candidate-01",
-          "label": "Rectangle shape",
-          "source_text": "Rectangle shape",
+          "label": "rectangle shape",
+          "source_text": "rectangle shape",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
           "id": "door-candidate-02",
+          "label": "knob / handle / bar",
+          "source_text": "knob / handle / bar",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "door-candidate-03",
+          "label": "hinges",
+          "source_text": "hinges",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "door-candidate-04",
           "label": "knob",
           "source_text": "knob",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
-          "id": "door-candidate-03",
+          "id": "door-candidate-05",
           "label": "2 hinges",
           "source_text": "2 hinges",
           "visual_only": null,
@@ -10677,6 +11069,7 @@
         }
       ],
       "source_variants": [
+        "rectangle shape, knob / handle / bar, hinges",
         "Rectangle shape, door knob, 2 hinges"
       ]
     },
@@ -10818,17 +11211,39 @@
       ]
     },
     {
-      "id": "candidate-dog-snout-paws-tail",
-      "label": "Dog snout, paws, tail",
+      "id": "candidate-dog",
+      "label": "Dog",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Dog snout, paws, tail"
+        "Dog"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "dog-candidate-01",
+          "label": "snout",
+          "source_text": "snout",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "dog-candidate-02",
+          "label": "paws",
+          "source_text": "paws",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "dog-candidate-03",
+          "label": "tail",
+          "source_text": "tail",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "snout, paws, tail"
       ]
     },
     {
@@ -10897,17 +11312,39 @@
       ]
     },
     {
-      "id": "candidate-diaper-waistband-tape-leg-cuffs",
-      "label": "Diaper waistband, tape, leg cuffs",
+      "id": "candidate-diaper",
+      "label": "Diaper",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Diaper waistband, tape, leg cuffs"
+        "Diaper"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "diaper-candidate-01",
+          "label": "waistband",
+          "source_text": "waistband",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "diaper-candidate-02",
+          "label": "tape",
+          "source_text": "tape",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "diaper-candidate-03",
+          "label": "leg cuffs",
+          "source_text": "leg cuffs",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "waistband, tape, leg cuffs"
       ]
     },
     {
@@ -11005,17 +11442,32 @@
       ]
     },
     {
-      "id": "candidate-cup-curved-base-rim",
-      "label": "Cup curved base; rim",
+      "id": "candidate-cup",
+      "label": "Cup",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Cup curved base; rim"
+        "Cup"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "cup-candidate-01",
+          "label": "curved base",
+          "source_text": "curved base",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "cup-candidate-02",
+          "label": "rim",
+          "source_text": "rim",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "curved base; rim"
       ]
     },
     {
@@ -11056,20 +11508,6 @@
       ]
     },
     {
-      "id": "candidate-crib-mattress-bars",
-      "label": "Crib mattress, bars",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Crib mattress, bars"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-crib",
       "label": "Crib",
       "status": "source_dictionary_candidate",
@@ -11081,8 +11519,8 @@
       "candidate_features": [
         {
           "id": "crib-candidate-01",
-          "label": "four sides",
-          "source_text": "four sides",
+          "label": "mattress",
+          "source_text": "mattress",
           "visual_only": null,
           "review_status": "unreviewed"
         },
@@ -11095,28 +11533,44 @@
         },
         {
           "id": "crib-candidate-03",
-          "label": "mattress",
-          "source_text": "mattress",
+          "label": "four sides",
+          "source_text": "four sides",
           "visual_only": null,
           "review_status": "unreviewed"
         }
       ],
       "source_variants": [
+        "mattress, bars",
         "four sides, bars, mattress"
       ]
     },
     {
-      "id": "candidate-crayon-cylinder-tip",
-      "label": "Crayon cylinder, tip",
+      "id": "candidate-crayon",
+      "label": "Crayon",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Crayon cylinder, tip"
+        "Crayon"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "crayon-candidate-01",
+          "label": "cylinder",
+          "source_text": "cylinder",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "crayon-candidate-02",
+          "label": "tip",
+          "source_text": "tip",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "cylinder, tip"
       ]
     },
     {
@@ -11156,17 +11610,46 @@
       ]
     },
     {
-      "id": "candidate-cow-udder-long-skinny-tail-hooves",
-      "label": "Cow udder; long, skinny tail; hooves",
+      "id": "candidate-cow",
+      "label": "Cow",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Cow udder; long, skinny tail; hooves"
+        "Cow"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "cow-candidate-01",
+          "label": "udder",
+          "source_text": "udder",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "cow-candidate-02",
+          "label": "long",
+          "source_text": "long",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "cow-candidate-03",
+          "label": "skinny tail",
+          "source_text": "skinny tail",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "cow-candidate-04",
+          "label": "hooves",
+          "source_text": "hooves",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "udder; long, skinny tail; hooves"
       ]
     },
     {
@@ -11387,20 +11870,6 @@
       ]
     },
     {
-      "id": "candidate-computer-keyboard-screen",
-      "label": "Computer keyboard; screen",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Computer keyboard; screen"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-computer",
       "label": "Computer",
       "status": "source_dictionary_candidate",
@@ -11426,6 +11895,7 @@
         }
       ],
       "source_variants": [
+        "keyboard; screen",
         "keyboard, screen"
       ]
     },
@@ -11987,20 +12457,6 @@
       ]
     },
     {
-      "id": "candidate-chicken-beak-red-comb-feathers",
-      "label": "Chicken beak, red comb, feathers",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Chicken beak, red comb, feathers"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-chicken",
       "label": "Chicken",
       "status": "source_dictionary_candidate",
@@ -12012,20 +12468,27 @@
       "candidate_features": [
         {
           "id": "chicken-candidate-01",
-          "label": "feathers",
-          "source_text": "feathers",
-          "visual_only": null,
-          "review_status": "unreviewed"
-        },
-        {
-          "id": "chicken-candidate-02",
           "label": "beak",
           "source_text": "beak",
           "visual_only": null,
           "review_status": "unreviewed"
         },
         {
+          "id": "chicken-candidate-02",
+          "label": "red comb",
+          "source_text": "red comb",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
           "id": "chicken-candidate-03",
+          "label": "feathers",
+          "source_text": "feathers",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "chicken-candidate-04",
           "label": "claw-like feet",
           "source_text": "claw-like feet",
           "visual_only": null,
@@ -12033,6 +12496,7 @@
         }
       ],
       "source_variants": [
+        "beak, red comb, feathers",
         "feathers, beak, claw-like feet"
       ]
     },
@@ -12145,17 +12609,39 @@
       ]
     },
     {
-      "id": "candidate-chair-four-legs-flat-seat-straight-back",
-      "label": "Chair four legs, flat seat, straight back",
+      "id": "candidate-chair",
+      "label": "Chair",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Chair four legs, flat seat, straight back"
+        "Chair"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "chair-candidate-01",
+          "label": "four legs",
+          "source_text": "four legs",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "chair-candidate-02",
+          "label": "flat seat",
+          "source_text": "flat seat",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "chair-candidate-03",
+          "label": "straight back",
+          "source_text": "straight back",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "four legs, flat seat, straight back"
       ]
     },
     {
@@ -12195,17 +12681,39 @@
       ]
     },
     {
-      "id": "candidate-cat-wisker-pointy-ears-cuvey-tail",
-      "label": "Cat wisker, pointy ears, cuvey tail",
+      "id": "candidate-cat",
+      "label": "Cat",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Cat wisker, pointy ears, cuvey tail"
+        "Cat"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "cat-candidate-01",
+          "label": "wisker",
+          "source_text": "wisker",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "cat-candidate-02",
+          "label": "pointy ears",
+          "source_text": "pointy ears",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "cat-candidate-03",
+          "label": "cuvey tail",
+          "source_text": "cuvey tail",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "wisker, pointy ears, cuvey tail"
       ]
     },
     {
@@ -12261,33 +12769,20 @@
       ]
     },
     {
-      "id": "candidate-car-wheels-windows-doors",
-      "label": "Car Wheels, windows, doors",
-      "status": "source_dictionary_candidate",
-      "review_status": "needs_educator_review",
-      "source": "user_supplied_cvi_salient_features_dictionary",
-      "aliases": [
-        "Car Wheels, windows, doors"
-      ],
-      "candidate_features": [],
-      "source_variants": [
-        ""
-      ]
-    },
-    {
       "id": "candidate-car",
-      "label": "car",
+      "label": "Car",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
+        "Car",
         "car"
       ],
       "candidate_features": [
         {
           "id": "car-candidate-01",
-          "label": "tires",
-          "source_text": "tires",
+          "label": "Wheels",
+          "source_text": "Wheels",
           "visual_only": null,
           "review_status": "unreviewed"
         },
@@ -12300,6 +12795,20 @@
         },
         {
           "id": "car-candidate-03",
+          "label": "doors",
+          "source_text": "doors",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "car-candidate-04",
+          "label": "tires",
+          "source_text": "tires",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "car-candidate-05",
           "label": "headlights",
           "source_text": "headlights",
           "visual_only": null,
@@ -12307,6 +12816,7 @@
         }
       ],
       "source_variants": [
+        "Wheels, windows, doors",
         "tires, windows, headlights"
       ]
     },
@@ -12862,17 +13372,32 @@
       ]
     },
     {
-      "id": "candidate-boot-thick-soles-tall-ankle",
-      "label": "Boot Thick soles, tall ankle",
+      "id": "candidate-boot",
+      "label": "Boot",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Boot Thick soles, tall ankle"
+        "Boot"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "boot-candidate-01",
+          "label": "Thick soles",
+          "source_text": "Thick soles",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "boot-candidate-02",
+          "label": "tall ankle",
+          "source_text": "tall ankle",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "Thick soles, tall ankle"
       ]
     },
     {
@@ -13124,17 +13649,39 @@
       ]
     },
     {
-      "id": "candidate-bird-beak-wings-splayed-toes",
-      "label": "Bird beak; wings; splayed toes",
+      "id": "candidate-bird",
+      "label": "Bird",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Bird beak; wings; splayed toes"
+        "Bird"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "bird-candidate-01",
+          "label": "beak",
+          "source_text": "beak",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "bird-candidate-02",
+          "label": "wings",
+          "source_text": "wings",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "bird-candidate-03",
+          "label": "splayed toes",
+          "source_text": "splayed toes",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "beak; wings; splayed toes"
       ]
     },
     {
@@ -13275,17 +13822,39 @@
       ]
     },
     {
-      "id": "candidate-bib-curved-bottom-opening-near-top-ties",
-      "label": "Bib curved bottom, opening near top, ties",
+      "id": "candidate-bib",
+      "label": "Bib",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Bib curved bottom, opening near top, ties"
+        "Bib"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "bib-candidate-01",
+          "label": "curved bottom",
+          "source_text": "curved bottom",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "bib-candidate-02",
+          "label": "opening near top",
+          "source_text": "opening near top",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "bib-candidate-03",
+          "label": "ties",
+          "source_text": "ties",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "curved bottom, opening near top, ties"
       ]
     },
     {
@@ -13434,17 +14003,39 @@
       ]
     },
     {
-      "id": "candidate-bed-mattress-frame-pillows",
-      "label": "Bed mattress, frame, pillows",
+      "id": "candidate-bed",
+      "label": "Bed",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Bed mattress, frame, pillows"
+        "Bed"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "bed-candidate-01",
+          "label": "mattress",
+          "source_text": "mattress",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "bed-candidate-02",
+          "label": "frame",
+          "source_text": "frame",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "bed-candidate-03",
+          "label": "pillows",
+          "source_text": "pillows",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "mattress, frame, pillows"
       ]
     },
     {
@@ -13651,17 +14242,39 @@
       ]
     },
     {
-      "id": "candidate-basketball-hoop-tall-post-backboard-net",
-      "label": "Basketball hoop Tall post, backboard, net",
+      "id": "candidate-basketball-hoop",
+      "label": "Basketball hoop",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Basketball hoop Tall post, backboard, net"
+        "Basketball hoop"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "basketball-hoop-candidate-01",
+          "label": "Tall post",
+          "source_text": "Tall post",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "basketball-hoop-candidate-02",
+          "label": "backboard",
+          "source_text": "backboard",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "basketball-hoop-candidate-03",
+          "label": "net",
+          "source_text": "net",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "Tall post, backboard, net"
       ]
     },
     {
@@ -14126,17 +14739,32 @@
       ]
     },
     {
-      "id": "candidate-backpack-straps-zipper",
-      "label": "Backpack straps; zipper",
+      "id": "candidate-backpack",
+      "label": "Backpack",
       "status": "source_dictionary_candidate",
       "review_status": "needs_educator_review",
       "source": "user_supplied_cvi_salient_features_dictionary",
       "aliases": [
-        "Backpack straps; zipper"
+        "Backpack"
       ],
-      "candidate_features": [],
+      "candidate_features": [
+        {
+          "id": "backpack-candidate-01",
+          "label": "straps",
+          "source_text": "straps",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        },
+        {
+          "id": "backpack-candidate-02",
+          "label": "zipper",
+          "source_text": "zipper",
+          "visual_only": null,
+          "review_status": "unreviewed"
+        }
+      ],
       "source_variants": [
-        ""
+        "straps; zipper"
       ]
     },
     {
