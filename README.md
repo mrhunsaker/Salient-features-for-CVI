@@ -216,7 +216,8 @@ flowchart TD
     C -->|Export JSON| J[Portable backup]
     K[Search objects and features] --> G
     L[Add new item form] -->|Validated candidate| C
-    C --> M[Educator-approved records]
+    C --> R[Educator review queue]
+    R -->|Edit, approve, or reject features| M[Approved object with 2–3 visual-only features]
     M --> N[Image-generation prompt builder]
 ```
 
