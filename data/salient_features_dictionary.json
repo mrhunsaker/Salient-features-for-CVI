@@ -6014,6 +6014,13 @@
           "source_text": "Round",
           "visual_only": null,
           "review_status": "unreviewed"
+        },
+        {
+          "id": "orange-candidate-02",
+          "label": "orange",
+          "source_text": "orange",
+          "visual_only": null,
+          "review_status": "unreviewed"
         }
       ],
       "source_variants": [
