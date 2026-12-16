@@ -22,7 +22,7 @@ A local-first visual teaching tool for creating high-contrast, one-feature-at-a-
 - [How the pipeline works](#how-the-pipeline-works)
 - [Salient-feature selection logic](#salient-feature-selection-logic)
 - [Documentation site](#documentation-site)
-- [Dictionary and provenance](#dictionary-and-provenance)
+- [Dictionary and provenance](#dictionary-and-provenance)\n- [Local database and dictionary management](#local-database-and-dictionary-management)
 - [Repository map](#repository-map)
 - [Security and privacy](#security-and-privacy)
 - [Packaging for Windows](#packaging-for-windows)
@@ -198,6 +198,37 @@ Sources and context:
 - [PCVIS — Salient Features and Comparative Thought](https://pcvis.vision/educators-and-therapists/salient-features-and-comparative-thought/)
 
 See [data and prompt reference](docs/reference/data-and-prompts.md), [candidate curation guidance](docs/concepts/salient-features.md#imported-dictionary-candidate-bank), and [data model](docs/architecture/feature-data-model.md) for schema, review, and provenance guidance.
+
+## Local database and dictionary management
+
+The application uses a local SQLite database as its runtime dictionary. SQLite is accessed through Python's built-in `sqlite3` module, so no separate database server or installation is required. The database persists outside the PyInstaller executable and is created automatically on first launch.
+
+```mermaid
+flowchart TD
+    A[PyInstaller application] --> B[Python server and sqlite3]
+    B <--> C[(Local SQLite database)]
+    C --> D[Objects]
+    C --> E[Features and review status]
+    C --> F[Aliases and provenance]
+    C <--> G[FTS5 full-text search]
+    H[Bundled JSON dictionary] -->|First launch seed| C
+    I[Import JSON] --> C
+    C -->|Export JSON| J[Portable backup]
+    K[Search objects and features] --> G
+    L[Add new item form] -->|Validated candidate| C
+    C --> M[Educator-approved records]
+    M --> N[Image-generation prompt builder]
+```
+
+| Platform | Database location |
+|---|---|
+| Windows | `%LOCALAPPDATA%\\SalientFeatures\\salient_features.db` |
+| Linux | `$XDG_CONFIG_HOME/SalientFeatures/salient_features.db`, or `~/.config/SalientFeatures/salient_features.db` |
+| macOS | `~/Library/Application Support/SalientFeatures/salient_features.db` |
+
+FTS5 indexes object names, aliases, categories, and feature descriptions. Use **Add new item to dictionary** to submit a required-field form; new records remain review-only until an educator approves them. The JSON import/export controls provide a portable way to move or back up dictionary data. Imports preserve existing local records instead of overwriting them.
+
+See [the database and dictionary architecture](docs/architecture/feature-data-model.md) for schema, storage, and review details.
 
 ## Repository map
 
