@@ -81,3 +81,13 @@ footer { padding: 14px 24px 28px; text-align: center; color: #49352b; font-size:
 @media (prefers-reduced-motion: no-preference) {
   button { transition: filter .12s ease; }
 }
+
+/* Local dictionary search and candidate-entry form */
+.dictionary-actions { display:grid; gap:8px; margin-top:12px; }
+.dictionary-actions .button, .import-button { display:block; width:100%; text-align:center; }
+.import-button { cursor:pointer; }
+dialog { width:min(640px,calc(100% - 28px)); max-height:90vh; overflow:auto; border:2px solid var(--coffee); border-radius:16px; padding:24px; color:var(--coffee); background:var(--cream); }
+dialog::backdrop { background:#1c130dcc; }
+dialog form { display:grid; gap:4px; }
+dialog textarea { width:100%; border:2px solid #8b725f; padding:9px 11px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
