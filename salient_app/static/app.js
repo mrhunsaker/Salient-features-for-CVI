@@ -62,7 +62,7 @@
   const art = el("object-art");
   const overlays = el("feature-overlays");
   const activeStroke = el("active-stroke");
-  let current = "shell";
+  let current = "";
   let customImage = null;
   let customName = "";
   let customOutlineColor = RED;
@@ -77,6 +77,18 @@
     return current === "shell" ? RED : RED;
   }
   function setPreviewStatus(message) { el("preview-status").textContent = message; }
+
+  let generationBusy = false;
+  function updateGenerateButtonState() {
+    const button = el("generate-stimuli");
+    const item = objects[current];
+    const approved = Boolean(item && item.approved === true && !current.startsWith("generated-"));
+    button.disabled = generationBusy || !approved;
+    button.title = generationBusy ? "Generation is in progress."
+      : !current ? "Choose an approved dictionary object before generating images."
+      : !approved ? "This item requires educator approval before generation."
+      : "Generate the approved object's feature images and download the ZIP.";
+  }
 
   function renderFeatureList() {
     const list = el("feature-list");
@@ -137,6 +149,7 @@
     const oldImage = art.querySelector("image");
     if (oldImage) oldImage.remove();
     el("preview-title").textContent = item.name;
+    updateGenerateButtonState();
     el("teaching-note").textContent = item.note;
     el("object-select").value = key;
     el("image-upload").value = "";
@@ -672,7 +685,6 @@
           el("object-select").append(option);
         }
       });
-      loadObject(current);
       const select = el("ai-provider");
       if (config.default_provider && [...select.options].some(option => option.value === config.default_provider)) {
         select.value = config.default_provider;
@@ -690,6 +702,7 @@
       }
       select.addEventListener("change", describeProvider);
       describeProvider();
+      updateGenerateButtonState();
     } catch (error) {
       status.textContent = error.message;
     }
@@ -713,21 +726,29 @@
       prompt.textContent = event.prompt || "";
       promptDetails.append(summary, prompt);
       item.append(heading, detail, promptDetails);
+      el("llm-activity-status").textContent = providerName + " is processing the prompt with " + event.model + " · waiting for the model response…";
+      el("llm-activity-status").classList.add("is-processing");
     } else if (event.type === "response_received") {
       item.classList.add("event-success");
       heading.textContent = "Provider response received";
       detail.textContent = providerName + " · " + event.model + " · " + event.feature_label + " · " + event.response_chars.toLocaleString() + " response characters";
       item.append(heading, detail);
+      el("llm-activity-status").textContent = providerName + " returned a response · validating the generated SVG…";
+      el("llm-activity-status").classList.remove("is-processing");
     } else if (event.type === "request_failed") {
       item.classList.add("event-error");
       heading.textContent = "Provider request failed";
       detail.textContent = providerName + " · " + event.model + " · " + event.feature_label + " · " + event.error;
       item.append(heading, detail);
+      el("llm-activity-status").textContent = providerName + " request failed for " + event.feature_label + ".";
+      el("llm-activity-status").classList.remove("is-processing");
     } else if (event.type === "variant_complete") {
       item.classList.add("event-success");
       heading.textContent = "Feature image prepared";
       detail.textContent = event.feature_label + " · SVG and PNG created";
       item.append(heading, detail);
+      el("llm-activity-status").textContent = event.feature_label + " image files prepared.";
+      el("llm-activity-status").classList.remove("is-processing");
     } else {
       heading.textContent = "Generation update";
       detail.textContent = event.type || "Update";
@@ -761,10 +782,12 @@
       setPreviewStatus("This item is a review-only candidate. Educator approval is required before image generation.");
       return;
     }
-    button.disabled = true;
+    generationBusy = true;
+    updateGenerateButtonState();
     button.textContent = "Generating feature images…";
     el("llm-activity-log").replaceChildren();
-    el("llm-activity-status").textContent = "Starting generation job. The activity log will confirm each provider request and response.";
+    el("llm-activity-status").textContent = "Queued · preparing the approved feature prompts. No provider request is sent until the job starts.";
+    el("llm-activity-status").classList.remove("is-processing");
     setPreviewStatus("Preparing approved feature prompts for " + provider + ".");
     try {
       const response = await fetch("/api/generate", {
@@ -774,9 +797,10 @@
       });
       const started = await response.json();
       if (!response.ok) throw new Error(started.error || "Could not start image generation.");
-      el("llm-activity-status").textContent = "Generation job " + started.job_id.slice(0, 8) + " · waiting for provider activity…";
+      el("llm-activity-status").textContent = "Generation job " + started.job_id.slice(0, 8) + " · waiting for the provider request to begin…";
       const result = await monitorGenerationJob(started.job_id);
-      el("llm-activity-status").textContent = "Complete · " + (result.manifest?.variants?.length || 0) + " feature image(s) generated. Provider requests and responses are listed above.";
+      el("llm-activity-status").textContent = "Complete · " + (result.manifest?.variants?.length || 0) + " feature image(s) generated. The ZIP download is starting.";
+      el("llm-activity-status").classList.remove("is-processing");
       const downloadResponse = await fetch("/api/generate/download?job_id=" + encodeURIComponent(started.job_id));
       if (!downloadResponse.ok) throw new Error("Images were generated, but the ZIP download could not be retrieved.");
       const archive = await downloadResponse.blob();
@@ -791,14 +815,14 @@
       setPreviewStatus("Generated and downloaded the SVG + PNG feature-image ZIP for " + objects[objectId].name + ".");
     } catch (error) {
       el("llm-activity-status").textContent = "Generation failed · " + error.message;
+      el("llm-activity-status").classList.remove("is-processing");
       setPreviewStatus("Generation error: " + error.message);
     } finally {
-      button.disabled = false;
+      generationBusy = false;
       button.textContent = "Generate images and download ZIP";
+      updateGenerateButtonState();
     }
   });
 
   initializeGeneration();
-
-  loadObject("shell");
 })();
