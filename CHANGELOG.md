@@ -1,0 +1,32 @@
+# Changelog
+
+All notable project changes are documented here. This project currently uses a lightweight Keep a Changelog structure; versioning follows Semantic Versioning where practical.
+
+## [Unreleased]
+
+### Added
+- Zensical documentation site with Catppuccin Latte and Mocha palettes.
+- MkDocs-compatible documentation configuration and Mermaid diagrams.
+- Comprehensive quick-start, provider, educator methodology, architecture, data-model, security, and contributor documentation.
+- Contributor governance files, security policy, support guidance, citation metadata, and GitHub issue/PR templates.
+- Documentation build workflow.
+- Documentation tooling in the default development dependency group so `uv sync` installs it.
+
+### Changed
+- Expanded README with setup instructions, provider configuration, pipeline explanation, feature-selection principles, limitations, and Shields.io badges.
+
+## [0.2.0] - 2026-12-16
+
+### Added
+- Multi-provider SVG stimulus generation for OpenAI, OpenRouter, Anthropic Claude, Google Gemini, and Ollama.
+- Server-side provider credential loading from `.env`.
+- SVG validation/sanitization, local CairoSVG PNG rendering, and ZIP export with manifest.
+- Provider configuration UI and generation endpoint.
+- Starter dictionary entries and image-generation prompt.
+
+### Notes
+- The generation workflow asks text-capable models to produce SVG markup; it does not use each provider's proprietary image-generation endpoint.
+- Dictionary extraction from the interactive source site is partial; starter entries include app-authored and source-linked examples.
+- Runtime provider, accessibility, and Windows packaging validation remain necessary.
+
+[Unreleased]: https://github.com/mrhunsaker/Salient-features-for-CVI/compare/main...docs/comprehensive-zensical-site

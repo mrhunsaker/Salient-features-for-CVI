@@ -1,0 +1,58 @@
+[project]
+site_name = "Salient Features Studio for CVI"
+site_description = "A local-first tool for teaching and generating high-contrast salient visual feature stimuli for learners with CVI."
+site_author = "Salient Features Studio contributors"
+site_url = "https://mrhunsaker.github.io/Salient-features-for-CVI/"
+repo_url = "https://github.com/mrhunsaker/Salient-features-for-CVI"
+edit_uri = "edit/main/docs/"
+docs_dir = "docs"
+site_dir = "site"
+copyright = "Salient Features Studio for CVI contributors"
+
+[project.theme]
+name = "catppuccin"
+language = "en"
+features = [
+  "navigation.instant",
+  "navigation.sections",
+  "navigation.expand",
+  "navigation.path",
+  "navigation.top",
+  "navigation.footer",
+  "content.code.copy",
+  "content.code.select",
+  "search.suggest",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "catppuccin-latte"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "catppuccin-mocha"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.extra.catppuccin]
+signature = false
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+tables = {}
+toc = { permalink = true }
+pymdownx.details = {}
+pymdownx.superfences = { custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+] }

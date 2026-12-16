@@ -1,0 +1,52 @@
+site_name: Salient Features Studio for CVI
+site_description: A local-first tool for creating salient visual feature stimuli for CVI education.
+site_url: https://mrhunsaker.github.io/Salient-features-for-CVI/
+repo_url: https://github.com/mrhunsaker/Salient-features-for-CVI
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+theme:
+  name: catppuccin
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: catppuccin-latte
+      primary: custom
+      accent: custom
+    - media: "(prefers-color-scheme: dark)"
+      scheme: catppuccin-mocha
+      primary: custom
+      accent: custom
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Getting started:
+      - Quick start: getting-started/quickstart.md
+      - Providers: getting-started/providers.md
+      - Generate stimuli: getting-started/generate-stimuli.md
+  - Concepts:
+      - Salient visual features: concepts/salient-features.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Generation pipeline: architecture/generation-pipeline.md
+      - Feature data model: architecture/feature-data-model.md
+      - Security: architecture/security.md
+  - Reference:
+      - Data and prompts: reference/data-and-prompts.md
+      - FAQ: reference/faq.md
+  - Contributing:
+      - Development: contributing/development.md
+      - Documentation: contributing/documentation.md

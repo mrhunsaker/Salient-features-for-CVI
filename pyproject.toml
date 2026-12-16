@@ -16,6 +16,16 @@ dependencies = [
 [project.scripts]
 serve = "salient_app.server:main"
 
+[dependency-groups]
+# uv sync installs the default dev group, so the docs toolchain is ready
+# immediately after the normal project setup command.
+dev = [
+  "zensical>=0.0.37",
+  "catppuccin-zensical>=0.1.0",
+  "mkdocs>=1.6,<2",
+  "pymdown-extensions>=10.0",
+]
+
 [tool.setuptools]
 packages = ["salient_app"]
 

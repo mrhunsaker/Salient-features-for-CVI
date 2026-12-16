@@ -13,3 +13,6 @@ dist/
 
 # Generated stimuli archives
 generated/
+
+# Generated documentation site
+site/
