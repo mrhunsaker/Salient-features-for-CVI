@@ -7,7 +7,7 @@
     "about_url": "https://cvicollaborative.wixsite.com/salientfeatures/about-the-salient-features-dictiona",
     "attribution": "based on the work and ideas of christine roman-lantzy, ph.d.",
     "extraction_status": "partial",
-    "limitation": "The source website's interactive dictionary entries were not independently extracted. The 417 original application records come from the repository owner's supplied dictionary.md export, not a verified complete transcription of the source website. Their inclusion was authorized by the repository owner. Categories and descriptive text were added during application normalization.",
+    "limitation": "the source website's interactive dictionary entries were not independently extracted. the 417 original application records come from the repository owner's supplied dictionary.md export, not a verified complete transcription of the source website. their inclusion was authorized by the repository owner. categories and descriptive text were added during application normalization.",
     "principle": "there is no single universally correct feature set for an object. feature selection must be individualized for the learner.",
     "related_reference": {
       "title": "salient features and comparative thought",
@@ -37,7 +37,7 @@
     "selection_rule": "prefer the smallest set of clear, consistently visible, discriminative visual details for this specific learner and this specific image.",
     "learner_specificity": "treat every feature set as a hypothesis for instruction, not a universal truth or diagnostic rule.",
     "visual_only_policy": "every approved feature is intended to describe directly observable visual information: visible parts, shapes, contours, patterns, colors, and spatial relationships. nonvisual information such as function, sound, touch, smell, and taste is excluded.",
-    "approval_note": "The repository owner authorized promotion of the imported original dictionary records for application use. Approval is an administrative content decision, not independent source verification or learner-specific validation. Educators should individualize the feature set for each learner and image."
+    "approval_note": "the repository owner authorized promotion of the imported original dictionary records for application use. approval is an administrative content decision, not independent source verification or learner-specific validation. educators should individualize the feature set for each learner and image."
   },
   "entries": [
     {
@@ -18168,8 +18168,8 @@
       "consolidated_object_count": 417,
       "extraction_status": "user_supplied_complete_file",
       "attribution_note": "imported from the file supplied by the repository owner in this project conversation. no external ownership or license is asserted by this metadata.",
-      "processing_note": "476 source rows consolidated into 417 approved application records. Original feature wording is preserved in source_text and source_variants. Object categories and descriptions were added; feature descriptions were normalized to explicitly visible details. Approval was authorized by the repository owner and is not independent verification against the source website or learner-specific validation.",
-      "approval_note": "Approved by repository-owner instruction for inclusion in the application dictionary; educators should individualize feature selection."
+      "processing_note": "476 source rows consolidated into 417 approved application records. original feature wording is preserved in source_text and source_variants. object categories and descriptions were added; feature descriptions were normalized to explicitly visible details. approval was authorized by the repository owner and is not independent verification against the source website or learner-specific validation.",
+      "approval_note": "approved by repository-owner instruction for inclusion in the application dictionary; educators should individualize feature selection."
     }
   ],
   "candidate_entries": [],
