@@ -289,7 +289,7 @@ The executable is created under `dist/SalientFeaturesStudio.exe`. Place a separa
 
 ## Known limitations
 
-- The app dictionary includes 417 owner-supplied Markdown records approved for application use; the source site's interactive dictionary has not been independently extracted or verified as a complete transcription.
+- The app dictionary includes 417 owner-supplied Markdown source records consolidated into 413 unique object names and approved for application use; the source site's interactive dictionary has not been independently extracted or verified as a complete transcription.
 - The current generator produces model-authored SVG vector illustrations, not photorealistic image outputs.
 - Each feature variant is generated independently; cross-image consistency is not guaranteed.
 - SVG checks are restrictive but do not prove semantic correctness or provide a complete security sandbox.
