@@ -19,7 +19,7 @@ Model identifiers and endpoint defaults are implementation defaults and may chan
 
 ## Environment variables
 
-The complete template is [`.env.example`](../../.env.example). Common settings:
+The complete template is [`.env.example`](https://github.com/mrhunsaker/Salient-features-for-CVI/blob/main/.env.example). Common settings:
 
 ```dotenv
 DEFAULT_AI_PROVIDER=ollama
