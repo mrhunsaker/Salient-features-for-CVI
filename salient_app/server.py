@@ -67,12 +67,16 @@ class AppHandler(SimpleHTTPRequestHandler):
         if route=="/api/config":
             self._json(200,{"providers":provider_status(),"default_provider":os.getenv("DEFAULT_AI_PROVIDER","chatgpt")}); return
         if route=="/api/generate/status":
-            job_id=parse_qs(urlparse(self.path).query).get("job_id",[""])[0]
+            query=parse_qs(urlparse(self.path).query)
+            job_id=query.get("job_id",[""])[0]
+            try: after=int(query.get("after",["0"])[0])
+            except ValueError: after=0
             with GENERATION_JOBS_LOCK:
                 job=GENERATION_JOBS.get(job_id)
                 if job is None:
                     self._json(404,{"error":"Generation job not found."}); return
-                self._json(200,{"job_id":job_id,"state":job["state"],"events":job["events"],"error":job["error"],"manifest":job["manifest"]}); return
+                events=[event for event in job["events"] if event["sequence"]>after]
+                self._json(200,{"job_id":job_id,"state":job["state"],"events":events,"error":job["error"],"manifest":job["manifest"]}); return
         if route=="/api/generate/download":
             job_id=parse_qs(urlparse(self.path).query).get("job_id",[""])[0]
             with GENERATION_JOBS_LOCK:
