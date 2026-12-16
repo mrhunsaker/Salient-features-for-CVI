@@ -38,11 +38,11 @@ flowchart TD
 
 ### Database locations
 
-| Platform | Persistent location |
-|---|---|
-| Windows | `%LOCALAPPDATA%\\SalientFeatures\\salient_features.db` |
-| Linux | `$XDG_CONFIG_HOME/SalientFeatures/salient_features.db`, or `~/.config/SalientFeatures/salient_features.db` when XDG_CONFIG_HOME is unset |
-| macOS | `~/Library/Application Support/SalientFeatures/salient_features.db` |
+| Platform | Persistent location                                                                                                                          |
+|:---------|:--------------------------------------------------------------------------------------------------------------------------------------------:|
+| Windows  | `%LOCALAPPDATA%\SalientFeatures\salient_features.db`                                                                                         |
+| Linux    | `$XDG_CONFIG_HOME/SalientFeatures/salient_features.db`, or `~/.config/SalientFeatures/salient_features.db` when XDG_CONFIG_HOME is unset     |
+| macOS    | `~/Library/Application Support/SalientFeatures/salient_features.db`                                                                          |
 
 The database is stored outside the executable bundle and PyInstaller extraction directory. Application upgrades therefore do not replace user-created entries or educator review decisions. The application creates the directory and database on first launch.
 
@@ -54,7 +54,7 @@ An object can be approved for generation only when every feature has a final dec
 
 The **Export dictionary JSON** action exports approved entries and candidates. **Import dictionary JSON** adds records whose identifiers are not already present and preserves existing local records rather than overwriting educator edits. Keep exported JSON backups in a separate safe location.
 
-\n## Object entry
+## Object entry
 
 A simplified entry:
 
@@ -76,15 +76,15 @@ A simplified entry:
 
 ## Field semantics
 
-| Field | Meaning |
-|---|---|
-| `id` | Stable machine identifier used by UI and output paths |
-| `label` | Human-readable object or feature name |
-| `status` | Provenance classification for the entry |
+| Field             | Meaning                                                          |
+|-------------------|:----------------------------------------------------------------:|
+| `id`              | Stable machine identifier used by UI and output paths            | 
+| `label`           | Human-readable object or feature name                            |
+| `status`          | Provenance classification for the entry                          | 
 | `visual_features` | Educator-reviewed visual feature records eligible for generation |
-| `description` | Expanded visual description used in prompt assembly |
-| `visual_only` | Eligibility flag checked by the generator |
-| `source_note` | Optional explanatory provenance note |
+| `description`     | Expanded visual description used in prompt assembly              |
+| `visual_only`     | Eligibility flag checked by the generator                        |
+| `source_note`     | Optional explanatory provenance note                             |
 
 Feature IDs should be stable, lowercase, and hyphen-separated. Changing an ID changes archive filenames and may affect downstream references.
 
@@ -93,7 +93,6 @@ Feature IDs should be stable, lowercase, and hyphen-separated. Changing an ID ch
 `candidate_entries` stores the user-supplied dictionary export without treating every row as approved instructional content. Repeated object names are consolidated; alternate spellings are kept in `aliases`; original feature phrases are kept in `source_variants`; and split phrases are stored as `candidate_features` with `review_status: unreviewed` and `visual_only: null`. These are editorial candidates only. Candidate records are searchable and visible in the review queue, but they cannot be generated directly. Only an object explicitly approved through the educator review workflow, with two or three approved visual-only features, is returned to the generation pipeline.
 
 To promote a candidate, an educator must inspect the actual image, revise each selected phrase into a specific observable visual description, confirm discriminative and learner-specific value, set `visual_only: true`, and approve two or three features in the review interface. Features rejected or left pending are not passed to generation. Do not simply approve imported phrases without inspection.
-
 
 The current import contains **476 source rows**, consolidated into **417 object candidates** and **1,245 candidate feature phrases**. These counts describe the supplied file's records after the import's simple normalization; they do not establish that the source export is complete or authoritative.
 
