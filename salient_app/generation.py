@@ -132,8 +132,8 @@ def _call_provider(provider: str, prompt: str, on_request: Callable[[], None] | 
 
 
 def _build_prompt(template: dict, entry: dict) -> str:
-    rules = "\\n".join(f"- {rule}" for rule in template["generation_rules"])
-    feature_criteria = "\\n".join(f"- {rule}" for rule in template.get("salient_feature_criteria", []))
+    rules = "\n".join(f"- {rule}" for rule in template["generation_rules"])
+    feature_criteria = "\n".join(f"- {rule}" for rule in template.get("salient_feature_criteria", []))
     features = [{"feature_id": item["id"], "feature_label": item["label"], "feature_description": item.get("description", item["label"])} for item in entry["visual_features"]]
     brief = entry.get("image_brief", f"Create a clear, recognizable illustration of one {entry['label']}.")
     request = {
@@ -149,13 +149,13 @@ def _build_prompt(template: dict, entry: dict) -> str:
     }
     return (
         template["system_instruction"]
-        + "\\n\\nSalient-feature quality criteria (apply as visual-rendering safeguards; do not reselect the features):\\n"
-        + feature_criteria + "\\n\\nGeneration constraints:\\n" + rules
-        + "\\n\\nStimulus request (JSON):\\n" + json.dumps(request, ensure_ascii=False, indent=2)
+        + "\n\nSalient-feature quality criteria (apply as visual-rendering safeguards; do not reselect the features):\n"
+        + feature_criteria + "\n\nGeneration constraints:\n" + rules
+        + "\n\nStimulus request (JSON):\n" + json.dumps(request, ensure_ascii=False, indent=2)
     )
 
 
-def _clean_svgdef _clean_svg(raw: str, features: list[dict]) -> bytes:
+def _clean_svg(raw: str, features: list[dict]) -> bytes:
     raw = raw.strip()
     raw = re.sub(r"^`{3}(?:svg|xml)?\\s*", "", raw, flags=re.IGNORECASE)
     raw = re.sub(r"\\s*`{3}$", "", raw)
@@ -207,7 +207,7 @@ def _feature_variant(base_svg: bytes, feature_id: str) -> bytes:
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def generate_feature_zipdef generate_feature_zip(object_id: str, provider: str, progress_callback: Callable[[dict], None] | None = None) -> tuple[bytes, dict]:
+def generate_feature_zip(object_id: str, provider: str, progress_callback: Callable[[dict], None] | None = None) -> tuple[bytes, dict]:
     if provider not in PROVIDERS: raise GenerationError("Unknown provider.")
     entries = get_dictionary_entries()
     entry = next((item for item in entries if item["id"] == object_id), None)
