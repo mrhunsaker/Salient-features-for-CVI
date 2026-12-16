@@ -360,5 +360,78 @@
   el("download-image").addEventListener("click", () => downloadPng(true, "salient-features-" + (customName || current) + ".png"));
   el("download-original").addEventListener("click", () => downloadPng(false, "object-preview-" + (customName || current) + ".png"));
 
+
+  // Provider configuration is fetched from the local server. Secret API keys
+  // are never returned to this browser.
+  async function initializeGeneration() {
+    const status = el("provider-status");
+    try {
+      const response = await fetch("/api/config");
+      if (!response.ok) throw new Error("Could not read local provider configuration.");
+      const config = await response.json();
+      const select = el("ai-provider");
+      if (config.default_provider && [...select.options].some(option => option.value === config.default_provider)) {
+        select.value = config.default_provider;
+      }
+      const providers = config.providers || {};
+      function describeProvider() {
+        const provider = providers[select.value];
+        if (!provider || !provider.configured) {
+          status.textContent = select.value === "ollama"
+            ? "Ollama is not responding yet; start Ollama locally and check OLLAMA_BASE_URL."
+            : "Not configured. Add the matching API key to .env, then restart the app.";
+          return;
+        }
+        status.textContent = "Configured · " + provider.model + (select.value === "ollama" ? " · local endpoint" : " · API key stored locally");
+      }
+      select.addEventListener("change", describeProvider);
+      describeProvider();
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  el("generate-stimuli").addEventListener("click", async () => {
+    const button = el("generate-stimuli");
+    const provider = el("ai-provider").value;
+    const objectId = current;
+    if (!objects[objectId] || objectId.startsWith("generated-")) {
+      setPreviewStatus("Choose an object from the built-in dictionary before generating.");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Generating feature images…";
+    setPreviewStatus("Sending " + objects[objectId].name + " and its approved visual features to " + provider + ". This may take several minutes.");
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ object_id: objectId, provider })
+      });
+      if (!response.ok) {
+        let message = "Image generation failed.";
+        try { message = (await response.json()).error || message; } catch (_) {}
+        throw new Error(message);
+      }
+      const archive = await response.blob();
+      const url = URL.createObjectURL(archive);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "salient-features-" + objectId + ".zip";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setPreviewStatus("Generated and downloaded the SVG + PNG feature-image ZIP for " + objects[objectId].name + ".");
+    } catch (error) {
+      setPreviewStatus("Generation error: " + error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Generate images and download ZIP";
+    }
+  });
+
+  initializeGeneration();
+
   loadObject("shell");
 })();
