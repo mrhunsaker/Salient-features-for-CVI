@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, os, platform, re, sqlite3
+import hashlib, json, os, platform, re, sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -90,11 +90,17 @@ def initialize_database(seed_json: Path | None=None, path: Path | None=None):
         CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
         """)
         _fts(db)
-        if db.execute("SELECT COUNT(*) FROM objects").fetchone()[0]==0 and seed_json and seed_json.exists():
-            data=json.loads(seed_json.read_text(encoding="utf-8"))
-            for e in data.get("entries",[]): _insert(db,e,True)
-            for e in data.get("candidate_entries",[]): _insert(db,e,False)
-            _reindex(db)
+        if seed_json and seed_json.exists():
+            seed_bytes=seed_json.read_bytes()
+            digest=hashlib.sha256(seed_bytes).hexdigest()
+            previous=db.execute("SELECT value FROM metadata WHERE key='seed_digest'").fetchone()
+            if not previous or previous[0] != digest:
+                data=json.loads(seed_bytes.decode("utf-8"))
+                # Idempotent inserts add newly bundled records while preserving local edits.
+                for e in data.get("entries",[]): _insert(db,e,True)
+                for e in data.get("candidate_entries",[]): _insert(db,e,False)
+                _reindex(db)
+                db.execute("INSERT OR REPLACE INTO metadata VALUES('seed_digest',?)",(digest,))
         db.execute("INSERT OR REPLACE INTO metadata VALUES('schema_version','1')")
     return target
 
