@@ -770,6 +770,13 @@
       item.append(heading, detail);
       el("llm-activity-status").textContent = providerName + " request failed for " + event.feature_label + ".";
       el("llm-activity-status").classList.remove("is-processing");
+    } else if (event.type === "preview_ready") {
+      item.classList.add("event-success");
+      heading.textContent = "Whole-object preview ready";
+      detail.textContent = "The complete object is displayed with every feature trace hidden.";
+      item.append(heading, detail);
+      el("llm-activity-status").textContent = "The complete object is now available in the preview. Feature traces are being prepared for the ZIP.";
+      el("llm-activity-status").classList.remove("is-processing");
     } else if (event.type === "variant_complete") {
       item.classList.add("event-success");
       heading.textContent = "Feature image prepared";
@@ -786,16 +793,27 @@
     item.scrollIntoView({block:"nearest"});
   }
 
-  async function monitorGenerationJob(jobId) {
+  async function loadGeneratedPreview(jobId, objectId) {
+    const response = await fetch("/api/generate/preview?job_id=" + encodeURIComponent(jobId));
+    const preview = await response.json();
+    if (!response.ok) throw new Error(preview.error || "The generated object preview could not be loaded.");
+    objects[objectId].generatedSvg = preview.svg;
+    objects[objectId].features = objects[objectId].features.map(feature => ({...feature, path: ""}));
+    loadObject(objectId);
+    setPreviewStatus("Generated " + objects[objectId].name + ". The complete unoutlined object is displayed while feature files finish preparing.");
+  }
+
+  async function monitorGenerationJob(jobId, onPreviewReady) {
     let lastSequence = 0;
     while (true) {
       const response = await fetch("/api/generate/status?job_id=" + encodeURIComponent(jobId) + "&after=" + lastSequence);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not read generation status.");
-      (result.events || []).filter(event => event.sequence > lastSequence).forEach(event => {
+      for (const event of (result.events || []).filter(event => event.sequence > lastSequence)) {
         appendGenerationEvent(event);
         lastSequence = Math.max(lastSequence, event.sequence);
-      });
+        if (event.type === "preview_ready" && onPreviewReady) await onPreviewReady();
+      }
       if (result.state === "failed") throw new Error(result.error || "The provider request failed.");
       if (result.state === "complete") return result;
       await new Promise(resolve => window.setTimeout(resolve, 700));
@@ -828,14 +846,8 @@
       const started = await response.json();
       if (!response.ok) throw new Error(started.error || "Could not start image generation.");
       el("llm-activity-status").textContent = "Generation job " + started.job_id.slice(0, 8) + " · waiting for the complete object illustration…";
-      const result = await monitorGenerationJob(started.job_id);
-      const previewResponse = await fetch("/api/generate/preview?job_id=" + encodeURIComponent(started.job_id));
-      const preview = await previewResponse.json();
-      if (!previewResponse.ok) throw new Error(preview.error || "The generated object preview could not be loaded.");
-      objects[objectId].generatedSvg = preview.svg;
-      objects[objectId].features = objects[objectId].features.map(feature => ({...feature, path: ""}));
+      const result = await monitorGenerationJob(started.job_id, () => loadGeneratedPreview(started.job_id, objectId));
       generatedZipJobId = started.job_id;
-      loadObject(objectId);
       el("download-generation-zip").disabled = false;
       el("llm-activity-status").textContent = "Complete · the whole object is now in the preview. Select individual features to reveal their traces; download the ZIP whenever you are ready.";
       el("llm-activity-status").classList.remove("is-processing");
