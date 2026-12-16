@@ -385,6 +385,28 @@
     renderReviewFeatures(item.visual_features || []);
   }
 
+  function renderReviewQueueOptions(selectedId) {
+    const select=el("review-item-select");
+    const query=el("review-queue-search").value.trim().toLocaleLowerCase();
+    const matches=reviewQueue.filter(item=>{
+      const text=[item.label,item.category,item.description,...(item.aliases||[]),
+        ...(item.visual_features||[]).flatMap(feature=>[feature.label,feature.description])]
+        .join(" ").toLocaleLowerCase();
+      return !query || text.includes(query);
+    });
+    select.replaceChildren();
+    matches.forEach(item=>{
+      const option=document.createElement("option"); option.value=item.id;
+      option.textContent=item.label+" · "+(item.visual_features||[]).length+" feature(s)";
+      select.append(option);
+    });
+    if(!matches.length) {
+      const option=document.createElement("option"); option.value=""; option.textContent="No candidates match this filter";
+      select.append(option); return;
+    }
+    select.value=matches.some(item=>item.id===selectedId)?selectedId:matches[0].id;
+  }
+
   async function loadReviewQueue(selectedId) {
     const status = el("review-queue-status");
     status.textContent = "Loading candidates awaiting review…";
@@ -393,21 +415,15 @@
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load review candidates.");
       reviewQueue = result.items || [];
-      const select = el("review-item-select");
-      select.replaceChildren();
-      reviewQueue.forEach(item=>{
-        const option=document.createElement("option"); option.value=item.id;
-        option.textContent=item.label+" · "+(item.visual_features||[]).length+" feature(s)";
-        select.append(option);
-      });
       if (!reviewQueue.length) {
-        const option=document.createElement("option"); option.value=""; option.textContent="No candidates awaiting review";
-        select.append(option); showReviewItem(null);
+        showReviewItem(null);
+        renderReviewQueueOptions("");
         status.textContent="There are no candidates awaiting review.";
         return;
       }
       const next = reviewQueue.find(item=>item.id===selectedId) || reviewQueue[0];
-      select.value = next.id; showReviewItem(next);
+      renderReviewQueueOptions(next.id);
+      showReviewItem(next);
       status.textContent=reviewQueue.length+" candidate(s) awaiting educator review.";
     } catch(error) {
       status.textContent=error.message;
@@ -419,6 +435,11 @@
     await loadReviewQueue();
   });
   el("close-review-items").addEventListener("click",()=>reviewDialog.close());
+  el("review-queue-search").addEventListener("input",()=>{
+    const selected=el("review-item-select").value;
+    renderReviewQueueOptions(selected);
+    showReviewItem(reviewQueue.find(item=>item.id===el("review-item-select").value));
+  });
   el("review-item-select").addEventListener("change",()=>{
     showReviewItem(reviewQueue.find(item=>item.id===el("review-item-select").value));
   });
