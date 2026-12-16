@@ -9,7 +9,10 @@
 `prompts/generate_image.json` contains:
 - System-level generation instructions.
 - Canvas and background requirements.
-- Salient-feature quality criteria (direct visibility, visual specificity, discriminative value, stability, distinctness, isolatability, and learner-specific relevance).\n- Explicit exclusions for function, sound, smell, taste, touch-only texture, inferred purpose, and contextual clues.\n- A rule that the model renders the educator-selected feature and must not choose, invent, or substitute features.\n- Object illustration constraints.
+- Salient-feature quality criteria (direct visibility, visual specificity, discriminative value, stability, distinctness, isolatability, and learner-specific relevance).
+- Explicit exclusions for function, sound, smell, taste, touch-only texture, inferred purpose, and contextual clues.
+- A rule that the model renders the educator-selected feature and must not choose, invent, or substitute features.
+- Object illustration constraints.
 - Feature-outline requirements.
 - Consistency requirements across variants.
 - Prohibited output elements and format requirements.
