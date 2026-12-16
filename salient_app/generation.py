@@ -36,6 +36,8 @@ def _read_json(path: Path) -> dict:
 
 
 def get_dictionary_entries() -> list[dict]:
+    # Only educator-approved entries are exposed to the selector and generator.
+    # The separate candidate_entries bank is editorial source material, not generation input.
     return _read_json(DICTIONARY_PATH).get("entries", [])
 
 
