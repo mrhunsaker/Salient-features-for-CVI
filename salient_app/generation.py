@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Callable
 from xml.etree import ElementTree as ET
 
 import cairosvg
@@ -197,7 +198,7 @@ def _clean_svg(raw: str) -> bytes:
     return serialized
 
 
-def generate_feature_zip(object_id: str, provider: str) -> tuple[bytes, dict]:
+def generate_feature_zip(object_id: str, provider: str, progress_callback: Callable[[dict], None] | None = None) -> tuple[bytes, dict]:
     if provider not in PROVIDERS:
         raise GenerationError("Unknown provider.")
     entries = get_dictionary_entries()
@@ -213,7 +214,30 @@ def generate_feature_zip(object_id: str, provider: str) -> tuple[bytes, dict]:
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
         for index, feature in enumerate(features, start=1):
             prompt = _build_prompt(template, entry, feature)
-            raw_svg = _call_provider(provider, prompt)
+            model = os.getenv(PROVIDERS[provider]["model_env"], PROVIDERS[provider]["default_model"])
+            if progress_callback:
+                progress_callback({
+                    "type": "request_started", "provider": provider, "model": model,
+                    "object_name": entry["label"], "feature_id": feature["id"],
+                    "feature_label": feature["label"], "prompt_chars": len(prompt),
+                    "prompt": prompt,
+                })
+            try:
+                raw_svg = _call_provider(provider, prompt)
+            except Exception as exc:
+                if progress_callback:
+                    progress_callback({
+                        "type": "request_failed", "provider": provider, "model": model,
+                        "feature_id": feature["id"], "feature_label": feature["label"],
+                        "error": str(exc),
+                    })
+                raise
+            if progress_callback:
+                progress_callback({
+                    "type": "response_received", "provider": provider, "model": model,
+                    "feature_id": feature["id"], "feature_label": feature["label"],
+                    "response_chars": len(raw_svg),
+                })
             svg = _clean_svg(raw_svg)
             png = cairosvg.svg2png(bytestring=svg, output_width=2000, output_height=1400)
             safe_object = re.sub(r"[^a-z0-9-]+", "-", object_id.lower()).strip("-")
@@ -221,6 +245,11 @@ def generate_feature_zip(object_id: str, provider: str) -> tuple[bytes, dict]:
             stem = f"{safe_object}/{index:02d}-{safe_feature}"
             bundle.writestr(stem + ".svg", svg)
             bundle.writestr(stem + ".png", png)
+            if progress_callback:
+                progress_callback({
+                    "type": "variant_complete", "provider": provider, "model": model,
+                    "feature_id": feature["id"], "feature_label": feature["label"],
+                })
             manifest["variants"].append({"feature_id": feature["id"], "feature_label": feature["label"], "svg": stem + ".svg", "png": stem + ".png"})
         bundle.writestr("manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
     return archive.getvalue(), manifest
