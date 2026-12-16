@@ -41,7 +41,7 @@ A simplified entry:
 | `id` | Stable machine identifier used by UI and output paths |
 | `label` | Human-readable object or feature name |
 | `status` | Provenance classification for the entry |
-| `visual_features` | Candidate feature records for that object |
+| `visual_features` | Educator-reviewed visual feature records eligible for generation |
 | `description` | Expanded visual description used in prompt assembly |
 | `visual_only` | Eligibility flag checked by the generator |
 | `source_note` | Optional explanatory provenance note |
