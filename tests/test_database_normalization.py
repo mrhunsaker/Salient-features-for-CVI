@@ -75,6 +75,12 @@ class DictionaryNormalizationTests(unittest.TestCase):
                         "visual_only": None,
                         "review_status": "unreviewed"
                     }]
+                }, {
+                    "id": "candidate-cup-duplicate",
+                    "label": "cup",
+                    "status": "source_dictionary_candidate",
+                    "review_status": "needs_educator_review",
+                    "candidate_features": []
                 }]
             }
             seed.write_text(__import__("json").dumps(candidate), encoding="utf-8")
