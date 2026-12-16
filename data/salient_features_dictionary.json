@@ -60,13 +60,6 @@
           "label": "Narrow pointed top",
           "description": "The upper contour narrows to a point.",
           "visual_only": true
-        },
-        {
-          "id": "shell-form",
-          "label": "Shell shape",
-          "description": "The visible overall shell form shown in the selected image.",
-          "visual_only": true,
-          "source_note": "PCVIS article includes an illustrated shell example, but the text extraction does not expose a precise feature description."
         }
       ]
     },
