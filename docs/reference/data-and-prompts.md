@@ -11,13 +11,12 @@ SQLite is the runtime source of truth for object entries, aliases, features, and
 - Canvas and background requirements.
 - Salient-feature quality criteria (direct visibility, visual specificity, discriminative value, stability, distinctness, isolatability, and learner-specific relevance).
 - Explicit exclusions for function, sound, smell, taste, touch-only texture, inferred purpose, and contextual clues.
-- A rule that the model renders the educator-selected feature and must not choose, invent, or substitute features.
-- Object illustration constraints.
-- Feature-outline requirements.
-- Consistency requirements across variants.
-- Prohibited output elements and format requirements.
+- Instructions to draw one complete, recognizable object before tracing any features.
+- Required `object-art` and `feature-overlays` SVG groups.
+- One independently toggleable, hidden-by-default trace group per approved feature, keyed by its exact feature ID.
+- Canvas, background, visual-feature, and SVG safety constraints.
 
-The generator reads the template and appends an object/feature-specific JSON request. Keep prompt rules and code validation aligned: a prompt instruction alone is not an enforcement boundary.
+The generator assembles one object-level request containing the object name, visual brief, and every approved feature description. The model returns one complete object drawing with feature traces placed over that same drawing. It must not return a feature-only image or create replacement object variants. The generator validates the required SVG structure before the preview or ZIP is made.
 
 ## Stimulus-list prompt
 
@@ -27,11 +26,11 @@ The generator reads the template and appends an object/feature-specific JSON req
 
 | File | Purpose |
 |---|---|
-| `*.svg` | Editable vector artwork returned by the model and sanitized locally |
-| `*.png` | 2000 × 1400 raster rendering of the sanitized SVG |
-| `manifest.json` | Object, provider, feature labels, and corresponding file paths |
+| `object.svg` / `object.png` | Complete object with no feature outlines |
+| Feature `*.svg` / `*.png` | Same object with exactly one selected feature trace visible |
+| `manifest.json` | Object, provider, base-image paths, and feature variant paths |
 
-The ZIP is generated in memory and returned as a download. It is not written into the repository by the server.
+The complete object SVG is returned to the browser as soon as the SVG passes validation, while local feature-variant rendering and ZIP packaging continue. Feature groups start hidden and are toggled in place when the educator selects or clears feature controls. The ZIP is optional and can be downloaded after inspecting the preview. It includes the clean object image and one outlined variant per feature.
 
 ## Attribution and limitations
 
