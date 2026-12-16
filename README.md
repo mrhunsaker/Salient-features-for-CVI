@@ -287,7 +287,7 @@ uv run pyinstaller --clean --noconfirm SalientFeatures.spec
 
 The executable is created under \`dist/SalientFeaturesStudio.exe\` and uses the project icon in \`assets/\`. Place a separately configured \`.env\` alongside the executable. Do not embed provider secrets in the executable or commit them to source control.
 
-The executable keeps a console window visible for diagnostics. On startup failure, it writes a traceback to \`%LOCALAPPDATA%\\SalientFeatures\\logs\\startup.log\` and waits for Enter so the error is not hidden by a quickly closing window. Run \`SalientFeaturesStudio.exe --smoke-test\` to verify that the bundled interface, dictionary, prompt, and local database initialize correctly without starting the server. The PyInstaller spec collects CairoSVG and cairocffi Python dependencies; Windows builds still need a usable native Cairo runtime for SVG-to-PNG rendering.
+The executable keeps a console window visible for diagnostics. On startup failure, it writes a traceback to \`%LOCALAPPDATA%\\SalientFeatures\\logs\\startup.log\` and waits for Enter so the error is not hidden by a quickly closing window. Run \`SalientFeaturesStudio.exe --smoke-test\` to verify that the bundled interface, dictionary, prompt, and local database initialize correctly without starting the server. The PyInstaller spec collects CairoSVG and cairocffi Python dependencies; Windows builds still need a usable native Cairo runtime for SVG-to-PNG rendering. If GTK3 Runtime is installed in a nonstandard folder, set `CAIROCFFI_DLL_DIRECTORIES` to its `bin` directory before launching the app.
 
 ## Known limitations
 

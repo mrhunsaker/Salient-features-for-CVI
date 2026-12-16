@@ -20,7 +20,7 @@ def _render_png(svg_bytes: bytes, output_width: int, output_height: int) -> byte
         candidates = [
             Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "gtk" / "bin",
             Path(sys.executable).resolve().parent / "gtk" / "bin",
-            Path(os.getenv("ProgramFiles", r"C:\\Program Files")) / "GTK3-Runtime Win64" / "bin",
+            Path(os.getenv("ProgramFiles", "C:/Program Files")) / "GTK3-Runtime Win64" / "bin",
         ]
         dll_dirs = [str(path) for path in candidates if path.is_dir()]
         if dll_dirs:
