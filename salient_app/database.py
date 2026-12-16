@@ -90,9 +90,7 @@ def _insert(db, entry, approved=False):
         if not isinstance(f,dict) or not str(f.get("label") or "").strip(): continue
         visual=f.get("visual_only")
         feature_review_status = _lower(f.get("review_status") or ("approved" if approved else "unreviewed"))
-        # Every feature in the trusted dictionary seed is approved for generation.
-        # Candidate submissions remain gated by the educator review workflow.
-        eligible = approved
+        eligible = approved and feature_review_status != "rejected" and f.get("approved_for_generation", True)
         db.execute("""INSERT OR REPLACE INTO features
             (id,object_id,label,description,visual_only,review_status,source_text,approved_for_generation)
             VALUES(?,?,?,?,?,?,?,?)""",
@@ -169,7 +167,7 @@ def _item(db,oid):
       "aliases":[a["alias"] for a in aliases],"visual_features":[{"id":f["id"],"label":f["label"],
       "description":f["description"],"visual_only":None if f["visual_only"] is None else bool(f["visual_only"]),
       "review_status":f["review_status"],"source_text":f["source_text"],
-      "approved_for_generation":bool(f["approved_for_generation"])} for f in fs]}
+      "approved_for_generation":bool(f["approved_for_generation"] and f["review_status"] != "rejected")} for f in fs]}
 
 def get_dictionary_items():
     initialize_database()
@@ -178,10 +176,10 @@ def get_dictionary_items():
         return [_item(db,oid) for oid in ids]
 
 def get_approved_entries():
-    # Dictionary entries are trusted and approved as a whole. Preserve every
-    # feature exactly as stored; feature-count and per-feature review gates
-    # apply only to newly submitted candidates in the review workflow.
-    return [item for item in get_dictionary_items() if item["approved"]]
+    items = [item for item in get_dictionary_items() if item["approved"]]
+    for item in items:
+        item["visual_features"] = [f for f in item["visual_features"] if f["approved_for_generation"]]
+    return items
 
 def get_review_queue():
     initialize_database()
@@ -319,7 +317,7 @@ def export_dictionary():
         row={k:x[k] for k in ("id","label","category","description","status","review_status","aliases","source_note","source_dataset")}
         if x["image_brief"]:row["image_brief"]=x["image_brief"]
         key="visual_features" if x["approved"] else "candidate_features"
-        row[key]=[{k:f[k] for k in ("id","label","description","visual_only","review_status","source_text")} for f in x["visual_features"]]
+        row[key]=[{k:f[k] for k in ("id","label","description","visual_only","review_status","source_text","approved_for_generation")} for f in x["visual_features"]]
         (approved if x["approved"] else candidates).append(row)
     return {"schema_version":"1.1.0-sqlite","title":"Salient Features Dictionary","entries":approved,"candidate_entries":candidates}
 

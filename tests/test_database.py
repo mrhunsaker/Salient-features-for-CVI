@@ -181,6 +181,7 @@ class DictionaryDatabaseTests(unittest.TestCase):
             ]
         })
         exported = next(item for item in database.export_dictionary()["entries"] if item["id"] == candidate["id"])
+        self.assertEqual([f["approved_for_generation"] for f in exported["visual_features"]], [True, True, False])
         other_path = self.root / "round-trip.db"
         database.initialize_database(path=other_path)
         with database._connect(other_path) as imported_db:
@@ -189,6 +190,33 @@ class DictionaryDatabaseTests(unittest.TestCase):
             restored = database._item(imported_db, candidate["id"])
         eligible = [feature["approved_for_generation"] for feature in restored["visual_features"]]
         self.assertEqual(eligible, [True, True, False])
+
+        for feature in exported["visual_features"]:
+            del feature["approved_for_generation"]
+        legacy_path = self.root / "legacy-round-trip.db"
+        database.initialize_database(path=legacy_path)
+        with database._connect(legacy_path) as imported_db:
+            database._insert(imported_db, exported, True)
+            restored = database._item(imported_db, candidate["id"])
+        self.assertEqual([f["approved_for_generation"] for f in restored["visual_features"]], [True, True, False])
+
+    def test_import_preserves_explicit_feature_eligibility(self):
+        entry = {
+            "id": "test-item", "label": "Test item",
+            "visual_features": [
+                {"id": "test-enabled", "label": "Enabled"},
+                {"id": "test-disabled", "label": "Disabled", "approved_for_generation": False},
+                {"id": "test-rejected", "label": "Rejected", "review_status": "rejected",
+                 "approved_for_generation": True},
+            ]
+        }
+        with database._connect() as db:
+            database._insert(db, entry, True)
+            db.execute("UPDATE features SET approved_for_generation=1 WHERE id='test-rejected'")
+            restored = database._item(db, entry["id"])
+        self.assertEqual([f["approved_for_generation"] for f in restored["visual_features"]], [True, False, False])
+        approved = next(item for item in database.get_approved_entries() if item["id"] == entry["id"])
+        self.assertEqual([f["id"] for f in approved["visual_features"]], ["test-enabled"])
 
 
 if __name__ == "__main__":
