@@ -280,7 +280,68 @@
     reader.readAsText(file);
   });
 
+
   el("object-select").addEventListener("change", (event) => loadObject(event.target.value));
+
+  // Search the local FTS5 index across approved and review-only records.
+  el("search-dictionary").addEventListener("click", async () => {
+    const status=el("dictionary-status");
+    try {
+      const response=await fetch("/api/dictionary/search?q="+encodeURIComponent(el("dictionary-search").value.trim()));
+      const result=await response.json();
+      if(!response.ok) throw new Error(result.error || "Dictionary search failed.");
+      const select=el("object-select"); select.replaceChildren();
+      (result.items||[]).forEach(item=>{
+        const option=document.createElement("option"); option.value=item.id;
+        option.textContent=item.label+(item.approved?"":" (review required)"); select.append(option);
+        const existing=objects[item.id]||{};
+        objects[item.id]={name:item.label,note:item.approved?"Educator-approved dictionary entry.":"Review-only candidate. Check descriptions against the actual image before instruction.",
+          art:existing.art||"",approved:item.approved,features:(item.visual_features||[]).map(f=>({id:f.id,name:f.label,path:""}))};
+      });
+      if(result.items&&result.items.length) loadObject(result.items[0].id);
+      status.textContent=(result.items||[]).length+" matching item(s). Candidate entries require educator review.";
+    } catch(error){status.textContent=error.message;}
+  });
+
+  const addDialog=el("add-item-dialog");
+  el("open-add-item").addEventListener("click",()=>addDialog.showModal());
+  el("cancel-add-item").addEventListener("click",()=>addDialog.close());
+  el("add-item-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const status=el("dictionary-status");
+    const payload={
+      label:el("new-item-label").value.trim(),category:el("new-item-category").value.trim(),
+      description:el("new-item-description").value.trim(),source_note:el("new-item-source").value.trim(),
+      features:el("new-item-features").value.split("\\n").map(x=>x.trim()).filter(Boolean)
+    };
+    try{
+      const response=await fetch("/api/dictionary/items",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const result=await response.json(); if(!response.ok) throw new Error(result.error||"Could not save item.");
+      const item=result.item;
+      objects[item.id]={name:item.label,note:"Newly submitted candidate. Educator review is required before generation.",art:"",approved:false,
+        features:item.visual_features.map(f=>({id:f.id,name:f.label,path:""}))};
+      const option=document.createElement("option"); option.value=item.id; option.textContent=item.label+" (review required)";
+      el("object-select").prepend(option); el("object-select").value=item.id; loadObject(item.id);
+      event.currentTarget.reset(); addDialog.close();
+      status.textContent="Saved "+item.label+" as a review-only candidate. It is searchable but not generation-approved.";
+    }catch(error){status.textContent=error.message;}
+  });
+  el("export-dictionary").addEventListener("click",()=>{
+    const link=document.createElement("a"); link.href="/api/dictionary/export";
+    link.download="salient_features_dictionary.json"; document.body.append(link); link.click(); link.remove();
+  });
+  el("import-dictionary").addEventListener("change",async event=>{
+    const file=event.target.files&&event.target.files[0]; if(!file)return;
+    try{
+      const payload=JSON.parse(await file.text());
+      const response=await fetch("/api/dictionary/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const result=await response.json(); if(!response.ok)throw new Error(result.error||"Import failed.");
+      el("dictionary-status").textContent="Imported "+result.added+" new item(s); preserved "+result.existing_preserved+" existing record(s). Reloading.";
+      window.location.reload();
+    }catch(error){el("dictionary-status").textContent="Import failed: "+error.message;}
+    finally{event.target.value="";}
+  });
+
   el("draw-toggle").addEventListener("click", () => {
     drawing = !drawing;
     svg.classList.toggle("drawing", drawing);
@@ -383,13 +444,14 @@
       if (!configResponse.ok || !dictionaryResponse.ok) throw new Error("Could not read local provider configuration or dictionary.");
       const config = await configResponse.json();
       const dictionary = await dictionaryResponse.json();
-      (dictionary.entries || []).forEach((entry) => {
+      (dictionary.items || dictionary.entries || []).forEach((entry) => {
         const existing = objects[entry.id] || {};
         const paths = new Map((existing.features || []).map(feature => [feature.id, feature.path]));
         objects[entry.id] = {
           name: entry.label,
-          note: existing.note || "Review these candidate visual features for the learner and image before instruction.",
+          note: existing.note || (entry.approved ? "Educator-approved dictionary entry." : "Review-only candidate. Check descriptions against the actual image before instruction."),
           art: existing.art || "",
+          approved: Boolean(entry.approved),
           features: (entry.visual_features || []).map(feature => ({
             id: feature.id,
             name: feature.label,
@@ -430,8 +492,8 @@
     const button = el("generate-stimuli");
     const provider = el("ai-provider").value;
     const objectId = current;
-    if (!objects[objectId] || objectId.startsWith("generated-")) {
-      setPreviewStatus("Choose an object from the built-in dictionary before generating.");
+    if (!objects[objectId] || objectId.startsWith("generated-") || objects[objectId].approved !== true) {
+      setPreviewStatus("This item is a review-only candidate. Educator approval is required before image generation.");
       return;
     }
     button.disabled = true;
