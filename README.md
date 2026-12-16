@@ -130,17 +130,20 @@ A ZIP includes one SVG and one PNG per feature plus `manifest.json`. The SVG is 
 flowchart TD
     A[Educator selects object and provider] --> B[Browser requests dictionary and provider status]
     B --> C[POST object ID and provider ID]
-    C --> D[Server validates dictionary entry]
-    D --> E{2–3 features and all visual_only?}
-    E -->|No| X[Reject request]
-    E -->|Yes| F[Build one prompt per feature]
-    F --> G[Selected model returns SVG text]
-    G --> H[Parse and sanitize SVG]
-    H --> I{Valid SVG and required red highlight?}
-    I -->|No| X
-    I -->|Yes| J[Render PNG with CairoSVG]
-    J --> K[Add SVG, PNG, and manifest to ZIP]
-    K --> L[Browser downloads ZIP]
+    C --> D[Server starts background generation job]
+    D --> E[Validate approved dictionary entry]
+    E --> F{2–3 approved visual_only features?}
+    F -->|No| X[Mark job failed]
+    F -->|Yes| G[Build one prompt per feature]
+    G --> H[Log request initiated and exact prompt]
+    H --> I[Selected provider returns SVG text]
+    I --> J[Log provider response received]
+    J --> K[Parse and sanitize SVG]
+    K --> L{Valid SVG and required red highlight?}
+    L -->|No| X
+    L -->|Yes| M[Render PNG with CairoSVG]
+    M --> N[Add SVG, PNG, and manifest to ZIP]
+    N --> O[Browser polls job events and downloads ZIP]
 ```
 
 The server reads provider credentials from `.env`; browser JavaScript never receives the secret values. Generation runs as a background job so the browser can poll its progress while the provider is working. The activity log records a request-start event before the network call and a response-received event only after a valid provider response is parsed; failed calls are reported separately. The full prompt is available in the activity log for inspection. See [architecture and pipeline documentation](docs/architecture/overview.md) for the component map, API, validation decisions, and current limitations.
