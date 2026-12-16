@@ -164,7 +164,7 @@ def save_review_item(payload):
         raise ValueError("The review must contain no more than 20 feature records.")
     initialize_database()
     with _connect() as db:
-        obj = db.execute("SELECT id,review_status FROM objects WHERE id=?", (oid,)).fetchone()
+        obj = db.execute("SELECT id,review_status,status FROM objects WHERE id=?", (oid,)).fetchone()
         if not obj:
             raise ValueError("Dictionary candidate was not found.")
         if obj["review_status"] == "rejected":
@@ -216,7 +216,7 @@ def save_review_item(payload):
             db.execute("""UPDATE objects SET label=?,category=?,description=?,source_note=?,
                 is_approved=?,status=?,review_status=?,updated_at=? WHERE id=?""",
                 (label, category, description, source_note, int(action == "approve"),
-                 "educator_approved" if action == "approve" else "candidate",
+                 "educator_approved" if action == "approve" else (obj["status"] if obj["status"] not in {"rejected", "educator_approved"} else "candidate"),
                  "approved" if action == "approve" else "needs_educator_review", now, oid))
             for fid, feature_label, feature_description, visual_only, decision in normalized:
                 approved_for_generation = int(action == "approve" and decision == "approved" and visual_only)
