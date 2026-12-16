@@ -114,7 +114,7 @@ class DictionaryDatabaseTests(unittest.TestCase):
         payload["features"] = payload["features"][:1]
         with self.assertRaisesRegex(ValueError, "every existing feature"):
             database.save_review_item(payload)
-        payload["features"] = payload["features"][:1]
+        payload["features"][1]["decision"] = "rejected"
         with self.assertRaisesRegex(ValueError, "two or three"):
             database.save_review_item(payload)
         payload["features"] = [{
