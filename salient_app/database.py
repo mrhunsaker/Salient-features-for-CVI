@@ -164,9 +164,11 @@ def save_review_item(payload):
         raise ValueError("The review must contain no more than 20 feature records.")
     initialize_database()
     with _connect() as db:
-        obj = db.execute("SELECT id FROM objects WHERE id=?", (oid,)).fetchone()
+        obj = db.execute("SELECT id,review_status FROM objects WHERE id=?", (oid,)).fetchone()
         if not obj:
             raise ValueError("Dictionary candidate was not found.")
+        if obj["review_status"] == "rejected":
+            raise ValueError("This dictionary item was rejected and is no longer in the review queue.")
         existing = {row["id"] for row in db.execute("SELECT id FROM features WHERE object_id=?", (oid,))}
         submitted = set()
         normalized = []
@@ -196,6 +198,8 @@ def save_review_item(payload):
             submitted.add(fid)
             normalized.append((fid, feature_label, feature_description, visual_only, decision))
         if action == "approve":
+            if not existing.issubset(submitted):
+                raise ValueError("Review every existing feature before approving the object.")
             approved = [f for f in normalized if f[4] == "approved"]
             pending = [f for f in normalized if f[4] == "pending"]
             if pending:
