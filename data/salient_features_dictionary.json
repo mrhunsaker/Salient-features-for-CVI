@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Salient Features Dictionary",
+  "source": {
+    "title": "Salient Features Collaborative",
+    "url": "https://cvicollaborative.wixsite.com/salientfeatures",
+    "about_url": "https://cvicollaborative.wixsite.com/salientfeatures/about-the-salient-features-dictiona",
+    "attribution": "Based on the work and ideas of Christine Roman-Lantzy, Ph.D.",
+    "extraction_status": "partial",
+    "limitation": "The Wix page exposes the site introduction and About text to text extraction, but not the interactive dictionary entries. The records below are clearly marked as app-authored starter examples; they are not represented as a complete transcription of the Collaborative's dictionary.",
+    "principle": "There is no single universally correct feature set for an object. Feature selection must be individualized for the learner."
+  },
+  "methodology": {
+    "definition": "A salient feature is a defining visual element that helps distinguish and recognize a target.",
+    "include": [
+      "Visible shape",
+      "Visible parts and their spatial arrangement",
+      "Distinctive contour or pattern",
+      "Color only when it is stable and genuinely distinguishing in the selected image/context"
+    ],
+    "exclude": [
+      "Object function or use",
+      "Sound",
+      "Touch or texture described by touch",
+      "Smell or taste",
+      "Inferred purpose, category stereotypes, or contextual clues"
+    ],
+    "recommended_feature_count": {
+      "min": 2,
+      "max": 3
+    },
+    "selection_rule": "Prefer the smallest set of clear, consistently visible, discriminative visual details for this specific learner and this specific image.",
+    "learner_specificity": "Treat every feature set as a hypothesis for instruction, not a universal truth or diagnostic rule."
+  },
+  "entries": [
+    {
+      "id": "shell",
+      "label": "Shell",
+      "status": "illustrative_app_example",
+      "visual_features": [
+        {
+          "id": "shell-edge",
+          "label": "Curved outer shell edge",
+          "description": "A broad curved outer contour.",
+          "visual_only": true
+        },
+        {
+          "id": "shell-ridges",
+          "label": "Several raised-looking radial ridges",
+          "description": "Multiple visible lines extending from the top region toward the outer edge.",
+          "visual_only": true
+        },
+        {
+          "id": "shell-point",
+          "label": "Narrow pointed top",
+          "description": "The upper contour narrows to a point.",
+          "visual_only": true
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "label": "Train",
+      "status": "illustrative_app_example",
+      "visual_features": [
+        {
+          "id": "train-windows",
+          "label": "A row of rectangular windows",
+          "description": "Several repeated window shapes arranged in a horizontal line.",
+          "visual_only": true
+        },
+        {
+          "id": "train-body",
+          "label": "Long horizontal body",
+          "description": "An elongated rectangular body.",
+          "visual_only": true
+        },
+        {
+          "id": "train-wheels",
+          "label": "Large round wheels",
+          "description": "Large circular shapes below the body.",
+          "visual_only": true
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "label": "Cat",
+      "status": "illustrative_app_example",
+      "visual_features": [
+        {
+          "id": "cat-ears",
+          "label": "Two pointed triangular ears",
+          "description": "Two pointed shapes at the top of the head.",
+          "visual_only": true
+        },
+        {
+          "id": "cat-whiskers",
+          "label": "Long lines extending from the muzzle",
+          "description": "Thin lines extending outward from both sides of the muzzle.",
+          "visual_only": true
+        },
+        {
+          "id": "cat-tail",
+          "label": "Long curved tail",
+          "description": "A curved appendage extending from the body.",
+          "visual_only": true
+        }
+      ]
+    },
+    {
+      "id": "mug",
+      "label": "Mug",
+      "status": "illustrative_app_example",
+      "visual_features": [
+        {
+          "id": "mug-opening",
+          "label": "Oval opening at the top",
+          "description": "An oval rim visible at the top of the cup.",
+          "visual_only": true
+        },
+        {
+          "id": "mug-handle",
+          "label": "Large curved side handle",
+          "description": "A loop-shaped handle attached to one side.",
+          "visual_only": true
+        },
+        {
+          "id": "mug-body",
+          "label": "Tall cup-shaped body",
+          "description": "A broad upper body narrowing slightly toward the base.",
+          "visual_only": true
+        }
+      ]
+    }
+  ],
+  "review_requirements": [
+    "A CVI-informed educator or caregiver reviews every generated entry before classroom use.",
+    "Verify that each feature is directly visible in the supplied image.",
+    "Remove function-, sound-, touch-, smell-, taste-, and context-based statements.",
+    "Do not force three features when only two are clear and useful.",
+    "Do not imply that one feature set is correct for every learner."
+  ]
+}
