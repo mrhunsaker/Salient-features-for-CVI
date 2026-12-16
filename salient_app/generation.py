@@ -25,7 +25,7 @@ PROVIDERS = {
     "openrouter": {"env_key": "OPENROUTER_API_KEY", "model_env": "OPENROUTER_MODEL", "default_model": "openai/gpt-4.1"},
     "claude": {"env_key": "ANTHROPIC_API_KEY", "model_env": "CLAUDE_MODEL", "default_model": "claude-sonnet-4-5"},
     "gemini": {"env_key": "GEMINI_API_KEY", "model_env": "GEMINI_MODEL", "default_model": "gemini-2.5-pro"},
-    "ollama": {"env_key": None, "model_env": "OLLAMA_MODEL", "default_model": "qwen2.5:14b"},
+    "ollama": {"env_key": None, "model_env": "OLLAMA_MODEL", "default_model": "qwen2.5-coder:latest"},
 }
 
 

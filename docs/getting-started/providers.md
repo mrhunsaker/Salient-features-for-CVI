@@ -24,7 +24,7 @@ The complete template is [`.env.example`](https://github.com/mrhunsaker/Salient-
 ```dotenv
 DEFAULT_AI_PROVIDER=ollama
 OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
+OLLAMA_MODEL=qwen2.5-coder:latest
 
 OPENAI_API_KEY=
 OPENROUTER_API_KEY=
@@ -97,3 +97,10 @@ The **LLM request activity** panel appears below the Generate button. It records
 The request event is logged immediately before the provider call; the response event is logged only after the response is received. The browser polls a local generation-job endpoint while the request runs, so the activity log updates without waiting for the ZIP to finish. The log and full prompt text are kept in memory for the current app session only; they are not saved as a permanent audit trail. API keys and authorization headers are never included in the activity log.
 
 For Ollama, the log explicitly identifies **Ollama**, the configured model (for example, `qwen2.5-coder:7b`), and the feature sent to the local endpoint. This confirms the app attempted the local request and, when the response event appears, that the endpoint responded.
+
+
+## Idle start and visible processing
+
+The browser opens with an empty preview; it does not select the shell or send an image-generation prompt on page load. Loading the local dictionary and provider configuration is not an LLM request. Choose an approved object, then use **Generate images and download ZIP** directly below the preview canvas.
+
+After the request is dispatched, the activity panel shows a pulsing processing indicator and identifies the provider, model, and feature while it waits for the response. With the supplied local configuration, the provider selector defaults to Ollama and displays the configured `OLLAMA_MODEL` value (currently expected to be `qwen2.5-coder:latest`). The ZIP is handed to the browser as a normal download response.
