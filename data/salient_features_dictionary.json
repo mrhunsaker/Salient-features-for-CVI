@@ -76,9 +76,9 @@
           "source_note": "PCVIS article describes a row of many windows on each side as a salient feature."
         },
         {
-          "id": "train-body",
-          "label": "Long horizontal body",
-          "description": "An elongated rectangular body.",
+          "id": "train-door",
+          "label": "Large door at the front",
+          "description": "A prominent rectangular door visible on the front-facing part of the train.",
           "visual_only": true,
           "source_note": "PCVIS article describes a long door in front as a salient feature."
         },
