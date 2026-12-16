@@ -11,30 +11,29 @@ sequenceDiagram
     participant G as Generator
     participant M as Model provider
     participant SVG as SVG validator
-    participant PNG as CairoSVG
     participant ZIP as ZIP writer
 
-    E->>UI: Select object and provider
-    UI->>API: GET /api/config and /api/dictionary
-    API-->>UI: Provider status and dictionary
-    E->>UI: Generate
+    E->>UI: Select approved object and provider
+    E->>UI: Generate object and feature traces
     UI->>API: POST /api/generate
     API->>G: object_id, provider
     G->>G: Validate object and 2–3 visual-only features
-    loop Each selected feature
-        G->>G: Assemble feature-specific prompt
-        G->>M: Request SVG text
-        M-->>G: SVG response
-        G->>SVG: Parse and sanitize
-        SVG-->>G: Valid constrained SVG
-        G->>PNG: Render 2000 × 1400 PNG
-        PNG-->>G: PNG bytes
-        G->>ZIP: Add SVG and PNG
-    end
-    G->>ZIP: Add manifest.json
-    ZIP-->>API: ZIP bytes
-    API-->>UI: application/zip response
-    UI-->>E: Download archive
+    G->>G: Assemble one whole-object prompt with all feature IDs
+    G->>M: Request one complete object + feature-map SVG
+    M-->>G: SVG with object-art and hidden feature groups
+    G->>SVG: Validate whole object and each feature trace group
+    SVG-->>G: Sanitized SVG; all feature groups hidden
+    G->>ZIP: Create clean base and one variant per feature
+    ZIP-->>API: Archive and manifest
+    API-->>UI: Job complete
+    UI->>API: GET /api/generate/preview
+    API-->>UI: Complete base SVG and manifest
+    UI-->>E: Show unoutlined whole object immediately
+    E->>UI: Toggle salient-feature controls
+    UI->>UI: Show/hide traces over the same object art
+    E->>UI: Download ZIP when ready
+    UI->>API: GET /api/generate/download
+    API-->>UI: application/zip
 ```
 
 ## Decision points
@@ -55,51 +54,38 @@ This prevents a browser request from injecting arbitrary object prompts and keep
 
 The provider identifier selects one fixed adapter and endpoint. Model names and endpoints are configured on the server. The browser cannot submit an arbitrary provider URL.
 
-### 4. Did the model return usable SVG?
+### 4. Does the model return a complete object and all feature traces?
 
-The response extractor reads the text field for the selected provider. The SVG cleaner then:
+The response must be one complete SVG with:
+- A non-empty `<g id="object-art">` containing the entire recognizable object, with no red feature highlights.
+- A `<g id="feature-overlays">` containing one child group per approved feature.
+- An exact `data-feature-id` on each child group.
+- A red trace in each feature group.
+- All feature groups hidden by default.
 
-- Removes common Markdown code fences and extracts the SVG document.
-- Parses the response as XML.
-- Requires an SVG root element.
-- Sets the canvas to 1000 × 700 with a matching viewBox.
-- Removes active or unsupported elements such as scripts, embedded foreign content, media, filters, and animation.
-- Removes event-handler attributes and external references.
-- Rejects text elements.
-- Inserts a solid black background.
-- Requires the specified red highlight color.
+The SVG cleaner also removes common Markdown fences, parses XML, sets the 1000 × 700 viewBox, removes active or unsupported elements, removes event-handler attributes and external references, rejects text elements, and inserts a solid black background.
 
-If the result fails validation, generation stops with an error rather than silently exporting an invalid stimulus.
+If the whole object or any feature group is missing, generation fails. It does not accept a feature-only image or silently substitute another feature.
 
-### 5. Can the SVG be rasterized?
+### 5. How is the preview assembled?
 
-CairoSVG renders the sanitized SVG to a 2000 × 1400 PNG. A conversion failure aborts the run.
+The completed job exposes `GET /api/generate/preview?job_id=...`. The browser loads the SVG's object-art group into the preview canvas and loads the feature groups as separate overlays. Every feature starts hidden, so the educator first sees the complete original object. Selecting a feature reveals only its matching trace group; clearing all feature selections restores the unoutlined object without another model request.
 
-### 6. Can the archive be completed?
+### 6. How is the ZIP prepared?
 
-The archive contains a clean base object SVG/PNG and one SVG/PNG variant per feature. The preview endpoint returns the base SVG as soon as the job completes; ZIP download is a separate educator action.
+The archive contains the clean base object SVG/PNG and one SVG/PNG variant per feature, plus a manifest. The base image and variants all use the same object geometry. ZIP download is separate from generation and preview, so the educator can inspect the object and toggle feature traces before downloading.
 
 ## Prompt assembly
 
-The image prompt template supplies global drawing constraints. The generator adds a JSON stimulus request containing:
+The generator makes one prompt per object, not one prompt per feature. The JSON request contains the object name and visual brief plus every approved feature ID, label, and description. The prompt requires the model to draw the complete object once in `object-art`, then trace each feature in a separate hidden group within `feature-overlays`. Feature groups are positioned over the same object coordinate system; they do not contain replacement object drawings.
 
-- Object name.
-- Object visual brief, if present.
-- Target feature ID and label.
-- Feature description.
-- All features for context.
-- A request to use the same base design while highlighting only the requested feature.
-
-One prompt is assembled per feature. The generation rules in `prompts/generate_image.json` remain the source of truth for image constraints.
+`prompts/generate_image.json` is the source of truth for these constraints.
 
 ## Current limitations
 
-- The model must still correctly align each trace with the whole-object drawing; structural validation cannot prove semantic accuracy.
-- The app validates basic SVG structure and selected constraints; it does not semantically prove that the correct physical feature was outlined.
-- SVG sanitization is a defense-in-depth measure, not a guarantee that every malicious or malformed document is harmless.
+- Structural validation cannot prove that a trace semantically identifies the correct physical feature. Educators must inspect the preview and individual overlays.
+- The model must correctly align every feature trace with the whole-object drawing; the app cannot independently infer whether the trace is accurate.
+- SVG sanitization is a defense-in-depth measure, not a guarantee that every malformed document is harmless.
 - A provider may truncate output or return prose instead of SVG.
-- The current HTTP handler performs generation synchronously for the request, so long CPU inference can keep that request open.
+- The browser preview is available after the complete generation job succeeds; partial results are not streamed.
 
-## Potential future pipeline
-
-A more consistent future architecture could generate a base SVG once, define named feature regions in that SVG, and derive each variant by adding an outline to one region. This would reduce independent-generation drift, but requires the model to provide reliable semantic region identifiers and would need its own validation and review workflow.
