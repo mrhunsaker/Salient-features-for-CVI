@@ -80,6 +80,14 @@ salient-features-cat.zip
 
 Exact filenames follow the selected dictionary entry and its feature identifiers.
 
+## Review dictionary candidates
+
+Use **Add new item to dictionary** to submit an object and its candidate feature descriptions. The new record is searchable immediately, but it is not eligible for image generation.
+
+Open **Review dictionary candidates** to select an item awaiting review. Inspect the object description and each feature against the actual image. Edit the feature name and description so they describe visible, discriminative details. Mark a feature as visual-only only when the description refers to something directly visible in the depiction. Set each feature decision to **Approve** or **Reject**; leave it **Pending** while work remains.
+
+To approve an object for generation, resolve every feature and approve two or three features that are all marked visual-only. Rejected features remain in the dictionary record but are excluded from generation. Rejecting the object retains its record and provenance but removes it from the pending review queue. The application will not generate images from an unreviewed or rejected object.
+
 ## 6. Preview the documentation
 
 ```bash
