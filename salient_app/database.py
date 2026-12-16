@@ -66,7 +66,7 @@ def _insert(db, entry, approved=False):
     promote_import = bool(
         approved and existing
         and existing["status"] == "source_dictionary_candidate"
-        and existing["source_dataset"] == source_dataset
+        and existing["source_dataset"] in ("", source_dataset)
         and source_dataset == "user_supplied_cvi_salient_features_dictionary"
     )
     if promote_import:
