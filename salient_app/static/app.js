@@ -28,7 +28,7 @@
     cat: {
       name: "Cat",
       note: "A cat may be recognized by visual details such as triangle-shaped ears, whiskers, and a tail. Select the features that are consistently visible in the chosen image.",
-      art: '<path d="M280 250 L250 100 L410 205 Q500 170 590 205 L750 100 L720 250 Q790 340 750 470 Q680 600 500 600 Q320 600 250 470 Q210 340 280 250Z" fill="#c89b75" stroke="#fff0d8" stroke-width="12"/><path d="M335 350 Q390 300 445 350 M555 350 Q610 300 665 350" fill="none" stroke="#30231d" stroke-width="18" stroke-linecap="round"/><path d="M470 425 Q500 400 530 425 Q500 465 470 425Z" fill="#8d5148"/><path d="M500 450 L500 490 M500 490 Q460 520 430 490 M500 490 Q540 520 570 490" fill="none" stroke="#30231d" stroke-width="10"/><path d="M270 440 L100 410 M270 475 L100 485 M730 440 L900 410 M730 475 L900 485" stroke="#fff0d8" stroke-width="10"/>',
+      art: '<path d="M280 250 L250 100 L410 205 Q500 170 590 205 L750 100 L720 250 Q790 340 750 470 Q680 600 500 600 Q320 600 250 470 Q210 340 280 250Z" fill="#c89b75" stroke="#fff0d8" stroke-width="12"/><path d="M335 350 Q390 300 445 350 M555 350 Q610 300 665 350" fill="none" stroke="#30231d" stroke-width="18" stroke-linecap="round"/><path d="M470 425 Q500 400 530 425 Q500 465 470 425Z" fill="#8d5148"/><path d="M500 450 L500 490 M500 490 Q460 520 430 490 M500 490 Q540 520 570 490" fill="none" stroke="#30231d" stroke-width="10"/><path d="M270 440 L100 410 M270 475 L100 485 M730 440 L900 410 M730 475 L900 485 M735 520 C900 600 900 340 800 390" stroke="#fff0d8" stroke-width="10"/>',
       features: [
         { id: "cat-ears", name: "Two triangle-shaped ears", path: "M280 250 L250 100 L410 205 M590 205 L750 100 L720 250" },
         { id: "cat-whiskers", name: "Long whiskers", path: "M270 440 L100 410 M270 475 L100 485 M730 440 L900 410 M730 475 L900 485" },
@@ -54,7 +54,7 @@
   const activeStroke = el("active-stroke");
   let current = "shell";
   let customImage = null;
-  let customName = "";
+  let customName = "";\n  let customOutlineColor = RED;
   let features = [];
   let drawing = false;
   let points = [];
@@ -153,7 +153,7 @@
     const name = el("feature-name").value.trim() || "Custom visual feature";
     if (points.length >= 2) {
       const path = points.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" ");
-      const feature = { id: "custom-" + Date.now(), name, path, color: customImage ? ALT : RED };
+      const feature = { id: "custom-" + Date.now(), name, path, color: contrastColor() };
       features.push(feature);
       visible.add(feature.id);
       renderFeatureList();
