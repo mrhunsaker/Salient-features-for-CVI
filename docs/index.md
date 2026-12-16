@@ -54,6 +54,6 @@ The current generator asks text-capable models to emit SVG markup. It does not c
 
 - [Source repository](https://github.com/mrhunsaker/Salient-features-for-CVI)
 - [Issue tracker](https://github.com/mrhunsaker/Salient-features-for-CVI/issues)
-- [Changelog](../CHANGELOG.md)
-- [Security policy](../SECURITY.md)
-- [Code of conduct](../CODE_OF_CONDUCT.md)
+- [Changelog](https://github.com/mrhunsaker/Salient-features-for-CVI/blob/main/CHANGELOG.md)
+- [Security policy](https://github.com/mrhunsaker/Salient-features-for-CVI/blob/main/SECURITY.md)
+- [Code of conduct](https://github.com/mrhunsaker/Salient-features-for-CVI/blob/main/CODE_OF_CONDUCT.md)
