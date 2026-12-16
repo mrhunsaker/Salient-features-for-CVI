@@ -40,7 +40,7 @@ Provider retention, training, and billing practices are governed by the provider
 - Keep Ollama bound to the local machine unless you have a deliberate secured deployment.
 - Keep Python, uv, Ollama, and dependencies updated.
 - Review generated files before opening them in other applications or distributing them.
-- Report suspected vulnerabilities privately as described in [SECURITY.md](../../SECURITY.md).
+- Report suspected vulnerabilities privately using the process in the [repository security policy](https://github.com/mrhunsaker/Salient-features-for-CVI/blob/main/SECURITY.md).
 
 ## Known limitations
 
