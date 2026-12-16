@@ -91,3 +91,22 @@ dialog::backdrop { background:#1c130dcc; }
 dialog form { display:grid; gap:4px; }
 dialog textarea { width:100%; border:2px solid #8b725f; padding:9px 11px; }
 .dialog-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+
+/* Educator dictionary review */
+#review-items-dialog { width:min(820px,calc(100% - 28px)); }
+#review-items-form { display:grid; gap:12px; }
+.review-object-fields, .review-feature-card { border:1px solid #b99f88; border-radius:10px; padding:14px; display:grid; gap:5px; min-width:0; }
+.review-object-fields legend, .review-feature-card legend { padding:0 6px; font-weight:800; }
+.review-feature-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.review-feature-heading h3 { margin:0; font-size:1.05rem; }
+.review-feature-list { display:grid; gap:12px; }
+.review-feature-card input[type="text"], .review-feature-card textarea, .review-feature-card select,
+.review-object-fields input, .review-object-fields textarea { width:100%; }
+.review-visual-label { display:flex; align-items:center; gap:9px; margin:6px 0; }
+.review-visual-label input { width:22px; height:22px; }
+#review-items-form .dialog-actions { position:sticky; bottom:-24px; background:var(--cream); padding:12px 0 4px; }
+#review-items-form .dialog-actions .button { flex:1 1 190px; }
+@media (max-width:560px) {
+  #review-items-dialog { padding:16px; }
+  .review-feature-heading { align-items:flex-start; flex-direction:column; }
+}
