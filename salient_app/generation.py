@@ -229,6 +229,13 @@ def generate_feature_zip(object_id: str, provider: str, progress_callback: Calla
     base_svg = _clean_svg(raw_svg, features)
     safe_object = re.sub(r"[^a-z0-9-]+", "-", object_id.lower()).strip("-")
     manifest = {"object_id":object_id,"object_name":entry["label"],"provider":provider,"base_svg":f"{safe_object}/object.svg","base_png":f"{safe_object}/object.png","variants":[]}
+    if progress_callback:
+        progress_callback({
+            "type": "preview_ready",
+            "object_name": entry["label"],
+            "svg": base_svg.decode("utf-8"),
+            "manifest": manifest,
+        })
     archive = io.BytesIO()
     with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as bundle:
         base_png = cairosvg.svg2png(bytestring=base_svg,output_width=2000,output_height=1400)
