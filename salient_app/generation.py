@@ -214,9 +214,9 @@ def generate_feature_zip(object_id: str, provider: str, progress_callback: Calla
     entries = get_dictionary_entries()
     entry = next((item for item in entries if item["id"] == object_id), None)
     if not entry: raise GenerationError("Select an object from the approved dictionary.")
+    # Approved dictionary records are authoritative: use every stored feature.
+    # The 2–3 feature and visual-only checks belong to candidate review, not generation.
     features = entry.get("visual_features", [])
-    if not 2 <= len(features) <= 3 or any(item.get("visual_only") is not True for item in features):
-        raise GenerationError("This dictionary entry must have 2–3 reviewed visual-only features before generation.")
     prompt = _build_prompt(_read_json(PROMPT_PATH), entry)
     model = os.getenv(PROVIDERS[provider]["model_env"], PROVIDERS[provider]["default_model"])
     def report_request_started():
