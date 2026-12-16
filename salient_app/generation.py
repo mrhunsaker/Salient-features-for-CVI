@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import sys
 import urllib.error
 import urllib.request
 import zipfile
@@ -42,7 +43,8 @@ def provider_status() -> dict:
     status = {}
     for name, config in PROVIDERS.items():
         aliases = {"chatgpt": ("OPENAI_API_KEY", "CHATGPT_API_KEY"), "claude": ("ANTHROPIC_API_KEY", "CLAUDE_API_KEY"), "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY")}
-        key = next((os.getenv(name, "") for name in aliases.get(name, (config["env_key"],)) if name and os.getenv(name, "")), "") if config["env_key"] else ""
+        key_names = aliases.get(name, (config["env_key"],)) if config["env_key"] else ()
+        key = next((os.getenv(key_name) for key_name in key_names if os.getenv(key_name)), "")
         configured = bool(key) if config["env_key"] else False
         if not config["env_key"]:
             try:
