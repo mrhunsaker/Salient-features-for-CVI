@@ -1,5 +1,5 @@
 from __future__ import annotations
-import argparse, json, os, sys, threading, webbrowser, uuid, io, zipfile
+import argparse, json, os, sys, threading, webbrowser, uuid
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -17,6 +17,10 @@ def _append_generation_event(job_id, event):
     with GENERATION_JOBS_LOCK:
         job=GENERATION_JOBS.get(job_id)
         if job is not None:
+            if event.get("type") == "preview_ready":
+                job["preview_svg"] = event.get("svg")
+                job["preview_manifest"] = event.get("manifest")
+                event = {key:value for key,value in event.items() if key not in {"svg","manifest"}}
             job["events"].append({**event,"sequence":len(job["events"])+1})
 
 
@@ -35,7 +39,7 @@ def _run_generation_job(job_id, object_id, provider):
 def _start_generation_job(object_id, provider):
     job_id=uuid.uuid4().hex
     with GENERATION_JOBS_LOCK:
-        GENERATION_JOBS[job_id]={"state":"queued","events":[],"archive":None,"manifest":None,"error":None}
+        GENERATION_JOBS[job_id]={"state":"queued","events":[],"archive":None,"manifest":None,"preview_svg":None,"preview_manifest":None,"error":None}
     thread=threading.Thread(target=_run_generation_job,args=(job_id,object_id,provider),daemon=True)
     thread.start()
     return job_id
@@ -83,12 +87,10 @@ class AppHandler(SimpleHTTPRequestHandler):
                 job=GENERATION_JOBS.get(job_id)
                 if job is None:
                     self._json(404,{"error":"Generation job not found."}); return
-                if job["state"]!="complete":
+                if not job.get("preview_svg"):
                     self._json(409,{"error":"The generated object preview is not ready yet."}); return
-                archive=job["archive"]
-                manifest=job["manifest"]
-            with zipfile.ZipFile(io.BytesIO(archive),"r") as bundle:
-                svg=bundle.read(manifest["base_svg"]).decode("utf-8")
+                svg=job["preview_svg"]
+                manifest=job["preview_manifest"]
             self._json(200,{"svg":svg,"manifest":manifest}); return
         if route=="/api/generate/download":
             job_id=parse_qs(urlparse(self.path).query).get("job_id",[""])[0]
