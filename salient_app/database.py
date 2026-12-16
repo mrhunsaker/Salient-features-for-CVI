@@ -55,20 +55,43 @@ def _insert(db, entry, approved=False):
     oid = str(entry.get("id") or _slug(label)).strip()
     if not label or not oid: return
     now = _now()
-    db.execute("""INSERT OR IGNORE INTO objects
-        (id,label,category,description,image_brief,status,review_status,is_approved,source_note,source_dataset,created_at,updated_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (oid,label,_lower(entry.get("category") or "uncategorized"),_lower(entry.get("description")),
-         _lower(entry.get("image_brief")),_lower(entry.get("status") or ("approved" if approved else "source_dictionary_candidate")),
-         "approved" if approved else _lower(entry.get("review_status") or "needs_educator_review"),
-         int(approved),_lower(entry.get("source_note")),_lower(entry.get("source_dataset")),now,now))
+    category = _lower(entry.get("category") or "uncategorized")
+    description = _lower(entry.get("description"))
+    image_brief = _lower(entry.get("image_brief"))
+    status = _lower(entry.get("status") or ("approved" if approved else "source_dictionary_candidate"))
+    review_status = "approved" if approved else _lower(entry.get("review_status") or "needs_educator_review")
+    source_note = _lower(entry.get("source_note"))
+    source_dataset = _lower(entry.get("source_dataset"))
+    existing = db.execute("SELECT status,source_dataset FROM objects WHERE id=?", (oid,)).fetchone()
+    promote_import = bool(
+        approved and existing
+        and existing["status"] == "source_dictionary_candidate"
+        and existing["source_dataset"] in ("", source_dataset)
+        and source_dataset == "user_supplied_cvi_salient_features_dictionary"
+    )
+    refresh_reference = bool(
+        approved and existing
+        and existing["status"] in ("illustrative_app_example", "source_linked_reference_example", "approved_reference_example")
+    )
+    if promote_import or refresh_reference:
+        # Refresh approved seed records in place so existing databases receive metadata and features.
+        db.execute("""UPDATE objects SET label=?,category=?,description=?,image_brief=?,status=?,
+            review_status=?,is_approved=1,source_note=?,source_dataset=?,updated_at=? WHERE id=?""",
+            (label,category,description,image_brief,status,review_status,source_note,source_dataset,now,oid))
+        db.execute("DELETE FROM features WHERE object_id=?", (oid,))
+    else:
+        db.execute("""INSERT OR IGNORE INTO objects
+            (id,label,category,description,image_brief,status,review_status,is_approved,source_note,source_dataset,created_at,updated_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (oid,label,category,description,image_brief,status,review_status,
+             int(approved),source_note,source_dataset,now,now))
     feats = entry.get("visual_features",[]) if approved else entry.get("candidate_features",[])
     for i,f in enumerate(feats if isinstance(feats,list) else [],1):
         if not isinstance(f,dict) or not str(f.get("label") or "").strip(): continue
         visual=f.get("visual_only")
         feature_review_status = _lower(f.get("review_status") or ("approved" if approved else "unreviewed"))
         eligible = approved and visual is True and feature_review_status == "approved"
-        db.execute("""INSERT OR IGNORE INTO features
+        db.execute("""INSERT OR REPLACE INTO features
             (id,object_id,label,description,visual_only,review_status,source_text,approved_for_generation)
             VALUES(?,?,?,?,?,?,?,?)""",
             (str(f.get("id") or f"{oid}-feature-{i}"),oid,_lower(f["label"]),
@@ -76,6 +99,14 @@ def _insert(db, entry, approved=False):
              _lower(feature_review_status), _lower(f.get("source_text")), int(eligible)))
     for alias in entry.get("aliases",[]):
         if str(alias).strip(): db.execute("INSERT OR IGNORE INTO aliases VALUES(?,?)",(oid,_lower(alias)))
+    if approved:
+        # Remove legacy unreviewed duplicates whose label is now represented by an approved seed record.
+        duplicates = db.execute(
+            "SELECT id FROM objects WHERE lower(label)=? AND id<>? AND status='source_dictionary_candidate'",
+            (label,oid),
+        ).fetchall()
+        for duplicate in duplicates:
+            db.execute("DELETE FROM objects WHERE id=?", (duplicate["id"],))
 
 def _reindex(db):
     db.execute("DELETE FROM dictionary_fts")

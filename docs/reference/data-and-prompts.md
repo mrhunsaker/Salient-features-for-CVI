@@ -35,7 +35,7 @@ The ZIP is generated in memory and returned as a download. It is not written int
 
 ## Attribution and limitations
 
-The source metadata records the Salient Features Collaborative website and related PCVIS article. The imported candidate bank is based on a user-supplied Markdown export; its original row phrases are retained, but the import is not independently verified as a complete or verbatim copy of the original interactive dictionary. Candidate records are unreviewed and are not generation-ready. See the [salient feature concept guide](../concepts/salient-features.md) for interpretation and source context.
+The dictionary contains 418 unique object entries, representing 417 imported records from the repository owner's supplied `dictionary.md` export plus five application/reference examples. Four source records whose object names overlapped existing reference examples are merged into those entries. The imported source records are approved for inclusion in the app at the repository owner's direction. Their original feature wording is retained in `source_text` and `source_variants`; each record now has an application category, an object description, and a provenance note. All 1,259 current feature records are explicitly marked visual-only and approved for generation. This approval is an editorial decision for application use, not independent verification against the source website or a claim that each feature is universally salient for every learner. Educators should individualize the feature set and confirm visibility in the selected image. The source website's interactive dictionary was not independently extracted; the Markdown export is the provenance for these imported records. See the [salient feature concept guide](../concepts/salient-features.md) for interpretation and source context.
 
 
 ## Provider request visibility
@@ -49,3 +49,12 @@ Generation runs in a background job so the browser can display progress while th
 - Completion of local SVG validation and PNG rendering.
 
 A **Request initiated** event is recorded immediately before the server makes the provider call. A **Provider response received** event is recorded only after a response has been received and parsed. If a connection fails or the provider rejects the request, the log shows a failure instead of implying that generation succeeded. The activity log is local to the running app session and is not a persistent audit database. API credentials are never included in the displayed prompt or activity events.
+
+
+## Dictionary approval and visual-only policy
+
+The bundled JSON now contains 418 unique approved object entries: 417 imported source records consolidated into 413 unique object names, plus five app/reference examples. Four imported records whose object names overlapped reference examples are merged into those entries. Imported records are categorized and include a concise object description and a provenance note. The source phrases remain available in `source_text` and `source_variants`.
+
+Every current feature record (1,259 total after consolidating one duplicate feature label) is marked `visual_only: true` and `review_status: approved`. Feature descriptions refer to visible image content, not object use, sound, touch, smell, or taste. A small number of source phrases were clarified where the original wording included a nonvisual or ambiguous term. The original source wording remains preserved in `source_text`.
+
+On first launch after this seed update, an existing local SQLite database promotes matching imported candidate records in place, marks their features approved for generation, and refreshes the full-text search index. Existing unrelated educator-created records are not automatically promoted.
