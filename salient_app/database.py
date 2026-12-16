@@ -69,8 +69,12 @@ def _insert(db, entry, approved=False):
         and existing["source_dataset"] in ("", source_dataset)
         and source_dataset == "user_supplied_cvi_salient_features_dictionary"
     )
-    if promote_import:
-        # Upgrade the exact imported candidate in-place when the bundled seed is approved.
+    refresh_reference = bool(
+        approved and existing
+        and existing["status"] in ("illustrative_app_example", "source_linked_reference_example", "approved_reference_example")
+    )
+    if promote_import or refresh_reference:
+        # Refresh approved seed records in place so existing databases receive metadata and features.
         db.execute("""UPDATE objects SET label=?,category=?,description=?,image_brief=?,status=?,
             review_status=?,is_approved=1,source_note=?,source_dataset=?,updated_at=? WHERE id=?""",
             (label,category,description,image_brief,status,review_status,source_note,source_dataset,now,oid))
@@ -95,6 +99,14 @@ def _insert(db, entry, approved=False):
              _lower(feature_review_status), _lower(f.get("source_text")), int(eligible)))
     for alias in entry.get("aliases",[]):
         if str(alias).strip(): db.execute("INSERT OR IGNORE INTO aliases VALUES(?,?)",(oid,_lower(alias)))
+    if approved:
+        # Remove legacy unreviewed duplicates whose label is now represented by an approved seed record.
+        duplicates = db.execute(
+            "SELECT id FROM objects WHERE lower(label)=? AND id<>? AND status='source_dictionary_candidate'",
+            (label,oid),
+        ).fetchall()
+        for duplicate in duplicates:
+            db.execute("DELETE FROM objects WHERE id=?", (duplicate["id"],))
 
 def _reindex(db):
     db.execute("DELETE FROM dictionary_fts")
