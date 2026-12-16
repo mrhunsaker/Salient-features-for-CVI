@@ -38,3 +38,5 @@ exe = EXE(
     console=True,
     disable_windowed_traceback=False,
 )
+
+# Keep the console enabled so startup failures remain visible to users.
