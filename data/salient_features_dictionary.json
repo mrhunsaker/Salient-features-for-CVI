@@ -20616,7 +20616,7 @@
       "consolidated_object_count": 417,
       "extraction_status": "user_supplied_complete_file",
       "attribution_note": "imported from the file supplied by the repository owner in this project conversation. no external ownership or license is asserted by this metadata.",
-      "processing_note": "476 source rows consolidated into 417 approved source records representing 413 unique object names. Four records whose object names overlapped existing app/reference examples were merged into those entries. Original feature wording is preserved in source_text and source_variants. Categories and descriptions were added; feature descriptions were normalized to visible details. Approval was authorized by the repository owner.",
+      "processing_note": "476 source rows consolidated into 417 approved source records representing 413 unique object names. four records whose object names overlapped existing app/reference examples were merged into those entries. original feature wording is preserved in source_text and source_variants. categories and descriptions were added; feature descriptions were normalized to visible details. approval was authorized by the repository owner.",
       "approval_note": "approved by repository-owner instruction for inclusion in the application dictionary; educators should individualize feature selection.",
       "unique_dictionary_item_count": 413
     }
