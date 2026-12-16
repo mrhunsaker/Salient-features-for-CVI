@@ -30,7 +30,7 @@ The generator assembles one object-level request containing the object name, vis
 | Feature `*.svg` / `*.png` | Same object with exactly one selected feature trace visible |
 | `manifest.json` | Object, provider, base-image paths, and feature variant paths |
 
-The complete object SVG is returned to the browser as soon as generation completes and displayed on the preview canvas. Feature groups start hidden and are toggled in place when the educator selects or clears feature controls. The ZIP is optional and can be downloaded after inspecting the preview. It includes the clean object image and one outlined variant per feature.
+The complete object SVG is returned to the browser as soon as the SVG passes validation, while local feature-variant rendering and ZIP packaging continue. Feature groups start hidden and are toggled in place when the educator selects or clears feature controls. The ZIP is optional and can be downloaded after inspecting the preview. It includes the clean object image and one outlined variant per feature.
 
 ## Attribution and limitations
 
