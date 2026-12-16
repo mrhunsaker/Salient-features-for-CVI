@@ -50,7 +50,7 @@ class GenerationProgressTests(unittest.TestCase):
         self.assertEqual(
             [event["type"] for event in events],
             [
-                "request_started", "response_received",
+                "request_started", "response_received", "preview_ready",
                 "variant_complete", "variant_complete",
             ],
         )
@@ -60,8 +60,10 @@ class GenerationProgressTests(unittest.TestCase):
         self.assertIn("features_to_trace", events[0]["prompt"])
         self.assertIn("object-art", events[0]["prompt"])
         self.assertEqual(events[1]["response_chars"], len("<svg>model output</svg>"))
+        self.assertEqual(events[2]["type"], "preview_ready")
+        self.assertIn("<svg", events[2]["svg"])
         call_provider.assert_called_once()
-        self.assertEqual([event["feature_id"] for event in events[2:]], ["feature-one", "feature-two"])
+        self.assertEqual([event["feature_id"] for event in events[3:]], ["feature-one", "feature-two"])
 
     @patch("salient_app.generation._read_json")
     @patch("salient_app.generation.get_dictionary_entries")
@@ -100,6 +102,19 @@ class GenerationProgressTests(unittest.TestCase):
         groups = [node for node in root.iter() if node.attrib.get("data-feature-id")]
         self.assertEqual({node.attrib["data-feature-id"] for node in groups}, {"feature-one", "feature-two"})
         self.assertTrue(all(node.attrib.get("visibility") == "hidden" for node in groups))
+
+    def test_feature_variant_shows_only_the_requested_feature(self):
+        base = b"""<svg xmlns="http://www.w3.org/2000/svg">
+          <g id="object-art"><rect width="100" height="100"/></g>
+          <g id="feature-overlays">
+            <g data-feature-id="feature-one" visibility="hidden"><path stroke="#ff3038"/></g>
+            <g data-feature-id="feature-two" visibility="hidden"><path stroke="#ff3038"/></g>
+          </g>
+        </svg>"""
+        variant = generation.ET.fromstring(generation._feature_variant(base, "feature-two"))
+        groups = {node.attrib["data-feature-id"]: node for node in variant.iter() if node.attrib.get("data-feature-id")}
+        self.assertEqual(groups["feature-one"].attrib["visibility"], "hidden")
+        self.assertEqual(groups["feature-two"].attrib["visibility"], "visible")
 
     def test_clean_svg_rejects_missing_feature_trace(self):
         svg = """<svg xmlns="http://www.w3.org/2000/svg">
