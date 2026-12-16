@@ -30,8 +30,9 @@ flowchart TD
     I[Import JSON] --> C
     C -->|Export JSON| J[Portable dictionary backup]
     K[Dictionary search] --> G
-    L[Add new item form] -->|Validated submission| C
-    C --> M[Educator-approved records]
+    L[Add new item form] -->|Validated candidate| C
+    C --> R[Educator review queue]
+    R -->|Edit, approve, or reject features| M[Approved object with 2–3 visual-only features]
     M --> N[Image-generation prompt builder]
 ```
 
