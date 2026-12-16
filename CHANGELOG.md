@@ -5,6 +5,9 @@ All notable project changes are documented here. This project currently uses a l
 ## [Unreleased]
 
 ### Added
+- Imported the user-supplied CVI salient-features Markdown table as a separate review-only candidate bank: 476 source rows consolidated into 417 object candidates and 1,245 candidate feature phrases, retaining source variants.
+- Added explicit salient-feature quality criteria and visual-rendering safeguards to the image-generation prompt and provider prompt assembly.
+- Expanded educator curation and data-model documentation for imported candidate records.
 - Zensical documentation site with Catppuccin Latte and Mocha palettes.
 - MkDocs-compatible documentation configuration and Mermaid diagrams.
 - Comprehensive quick-start, provider, educator methodology, architecture, data-model, security, and contributor documentation.
