@@ -83,3 +83,17 @@ Start Ollama before launching the app. The app checks the local Ollama tags endp
 - API keys are loaded by the local Python process and are not returned by `/api/config` or sent to browser JavaScript.
 
 See [Security model](../architecture/security.md) for credential handling and local-server boundaries.
+
+
+## Confirming provider requests
+
+The **LLM request activity** panel appears below the Generate button. It records each feature request independently and is the same for Ollama and hosted providers.
+
+- **Request initiated** shows the provider, model, feature, and prompt character count. Expand **View exact prompt sent** to inspect the complete prompt text.
+- **Provider response received** confirms that the selected endpoint returned a response that the app could parse. The event includes the returned SVG text length.
+- **Provider request failed** shows connection errors, HTTP errors, or provider-side failures. A failed request is not reported as a successful response.
+- **Feature image prepared** confirms that SVG validation and local PNG rendering completed for that feature.
+
+The request event is logged immediately before the provider call; the response event is logged only after the response is received. The browser polls a local generation-job endpoint while the request runs, so the activity log updates without waiting for the ZIP to finish. The log and full prompt text are kept in memory for the current app session only; they are not saved as a permanent audit trail. API keys and authorization headers are never included in the activity log.
+
+For Ollama, the log explicitly identifies **Ollama**, the configured model (for example, `qwen2.5-coder:7b`), and the feature sent to the local endpoint. This confirms the app attempted the local request and, when the response event appears, that the endpoint responded.

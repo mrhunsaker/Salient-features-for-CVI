@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Callable
 from xml.etree import ElementTree as ET
 
 import cairosvg
@@ -64,10 +65,12 @@ def provider_status() -> dict:
     return status
 
 
-def _request_json(url: str, headers: dict, payload: dict) -> dict:
+def _request_json(url: str, headers: dict, payload: dict, on_request: Callable[[], None] | None = None) -> dict:
     body = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(url, data=body, headers={**headers, "Content-Type": "application/json"}, method="POST")
     try:
+        if on_request:
+            on_request()
         with urllib.request.urlopen(request, timeout=180) as response:
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
@@ -92,7 +95,7 @@ def _extract_text(provider: str, data: dict) -> str:
     raise GenerationError("Unsupported AI provider.")
 
 
-def _call_provider(provider: str, prompt: str) -> str:
+def _call_provider(provider: str, prompt: str, on_request: Callable[[], None] | None = None) -> str:
     config = PROVIDERS[provider]
     model = os.getenv(config["model_env"], config["default_model"])
     if provider == "chatgpt":
@@ -100,31 +103,31 @@ def _call_provider(provider: str, prompt: str) -> str:
         if not key:
             raise GenerationError("OPENAI_API_KEY is missing from .env.")
         data = _request_json("https://api.openai.com/v1/chat/completions",
-            {"Authorization": f"Bearer {key}"}, {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2})
+            {"Authorization": f"Bearer {key}"}, {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2}, on_request=on_request)
     elif provider == "openrouter":
         key = os.getenv("OPENROUTER_API_KEY")
         if not key:
             raise GenerationError("OPENROUTER_API_KEY is missing from .env.")
         data = _request_json("https://openrouter.ai/api/v1/chat/completions",
             {"Authorization": f"Bearer {key}", "HTTP-Referer": "http://127.0.0.1:8765", "X-Title": "Salient Features Studio"},
-            {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2})
+            {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2}, on_request=on_request)
     elif provider == "claude":
         key = os.getenv("ANTHROPIC_API_KEY") or os.getenv("CLAUDE_API_KEY")
         if not key:
             raise GenerationError("ANTHROPIC_API_KEY is missing from .env.")
         data = _request_json("https://api.anthropic.com/v1/messages",
             {"x-api-key": key, "anthropic-version": "2023-06-01"},
-            {"model": model, "max_tokens": 7000, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]})
+            {"model": model, "max_tokens": 7000, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]}, on_request=on_request)
     elif provider == "gemini":
         key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         if not key:
             raise GenerationError("GEMINI_API_KEY is missing from .env.")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-        data = _request_json(url, {}, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2, "maxOutputTokens": 7000}})
+        data = _request_json(url, {}, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2, "maxOutputTokens": 7000}}, on_request=on_request)
     else:
         base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
         data = _request_json(base + "/api/chat", {},
-            {"model": model, "stream": False, "messages": [{"role": "user", "content": prompt}], "options": {"temperature": 0.2}})
+            {"model": model, "stream": False, "messages": [{"role": "user", "content": prompt}], "options": {"temperature": 0.2}}, on_request=on_request)
     return _extract_text(provider, data)
 
 
@@ -197,7 +200,7 @@ def _clean_svg(raw: str) -> bytes:
     return serialized
 
 
-def generate_feature_zip(object_id: str, provider: str) -> tuple[bytes, dict]:
+def generate_feature_zip(object_id: str, provider: str, progress_callback: Callable[[dict], None] | None = None) -> tuple[bytes, dict]:
     if provider not in PROVIDERS:
         raise GenerationError("Unknown provider.")
     entries = get_dictionary_entries()
@@ -213,7 +216,31 @@ def generate_feature_zip(object_id: str, provider: str) -> tuple[bytes, dict]:
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
         for index, feature in enumerate(features, start=1):
             prompt = _build_prompt(template, entry, feature)
-            raw_svg = _call_provider(provider, prompt)
+            model = os.getenv(PROVIDERS[provider]["model_env"], PROVIDERS[provider]["default_model"])
+            def report_request_started():
+                if progress_callback:
+                    progress_callback({
+                        "type": "request_started", "provider": provider, "model": model,
+                        "object_name": entry["label"], "feature_id": feature["id"],
+                        "feature_label": feature["label"], "prompt_chars": len(prompt),
+                        "prompt": prompt,
+                    })
+            try:
+                raw_svg = _call_provider(provider, prompt, on_request=report_request_started)
+            except Exception as exc:
+                if progress_callback:
+                    progress_callback({
+                        "type": "request_failed", "provider": provider, "model": model,
+                        "feature_id": feature["id"], "feature_label": feature["label"],
+                        "error": str(exc),
+                    })
+                raise
+            if progress_callback:
+                progress_callback({
+                    "type": "response_received", "provider": provider, "model": model,
+                    "feature_id": feature["id"], "feature_label": feature["label"],
+                    "response_chars": len(raw_svg),
+                })
             svg = _clean_svg(raw_svg)
             png = cairosvg.svg2png(bytestring=svg, output_width=2000, output_height=1400)
             safe_object = re.sub(r"[^a-z0-9-]+", "-", object_id.lower()).strip("-")
@@ -221,6 +248,11 @@ def generate_feature_zip(object_id: str, provider: str) -> tuple[bytes, dict]:
             stem = f"{safe_object}/{index:02d}-{safe_feature}"
             bundle.writestr(stem + ".svg", svg)
             bundle.writestr(stem + ".png", png)
+            if progress_callback:
+                progress_callback({
+                    "type": "variant_complete", "provider": provider, "model": model,
+                    "feature_id": feature["id"], "feature_label": feature["label"],
+                })
             manifest["variants"].append({"feature_id": feature["id"], "feature_label": feature["label"], "svg": stem + ".svg", "png": stem + ".png"})
         bundle.writestr("manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
     return archive.getvalue(), manifest

@@ -36,3 +36,16 @@ The ZIP is generated in memory and returned as a download. It is not written int
 ## Attribution and limitations
 
 The source metadata records the Salient Features Collaborative website and related PCVIS article. The imported candidate bank is based on a user-supplied Markdown export; its original row phrases are retained, but the import is not independently verified as a complete or verbatim copy of the original interactive dictionary. Candidate records are unreviewed and are not generation-ready. See the [salient feature concept guide](../concepts/salient-features.md) for interpretation and source context.
+
+
+## Provider request visibility
+
+Generation runs in a background job so the browser can display progress while the provider request is in flight. The **LLM request activity** panel records, for each feature:
+
+- Request initiation, provider, model, object, and feature.
+- Prompt character count and the exact prompt text submitted (expand **View exact prompt sent**).
+- Provider response receipt and returned SVG text length.
+- Request failures and errors, separately from successful responses.
+- Completion of local SVG validation and PNG rendering.
+
+A **Request initiated** event is recorded immediately before the server makes the provider call. A **Provider response received** event is recorded only after a response has been received and parsed. If a connection fails or the provider rejects the request, the log shows a failure instead of implying that generation succeeded. The activity log is local to the running app session and is not a persistent audit database. API credentials are never included in the displayed prompt or activity events.
