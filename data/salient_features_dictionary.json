@@ -8,7 +8,12 @@
     "attribution": "Based on the work and ideas of Christine Roman-Lantzy, Ph.D.",
     "extraction_status": "partial",
     "limitation": "The Wix page exposes the site introduction and About text to text extraction, but not the interactive dictionary entries. The records below are clearly marked as app-authored starter examples; they are not represented as a complete transcription of the Collaborative's dictionary.",
-    "principle": "There is no single universally correct feature set for an object. Feature selection must be individualized for the learner."
+    "principle": "There is no single universally correct feature set for an object. Feature selection must be individualized for the learner.",
+    "related_reference": {
+      "title": "Salient Features and Comparative Thought",
+      "url": "https://pcvis.vision/educators-and-therapists/salient-features-and-comparative-thought/",
+      "note": "This related PCVIS article explicitly provides cat and elephant examples and labels several illustrated example features. They are included as source-linked reference examples, not as a complete extraction of the Wix dictionary."
+    }
   },
   "methodology": {
     "definition": "A salient feature is a defining visual element that helps distinguish and recognize a target.",
@@ -55,6 +60,13 @@
           "label": "Narrow pointed top",
           "description": "The upper contour narrows to a point.",
           "visual_only": true
+        },
+        {
+          "id": "shell-form",
+          "label": "Shell shape",
+          "description": "The visible overall shell form shown in the selected image.",
+          "visual_only": true,
+          "source_note": "PCVIS article includes an illustrated shell example, but the text extraction does not expose a precise feature description."
         }
       ]
     },
@@ -67,13 +79,15 @@
           "id": "train-windows",
           "label": "A row of rectangular windows",
           "description": "Several repeated window shapes arranged in a horizontal line.",
-          "visual_only": true
+          "visual_only": true,
+          "source_note": "PCVIS article describes a row of many windows on each side as a salient feature."
         },
         {
           "id": "train-body",
           "label": "Long horizontal body",
           "description": "An elongated rectangular body.",
-          "visual_only": true
+          "visual_only": true,
+          "source_note": "PCVIS article describes a long door in front as a salient feature."
         },
         {
           "id": "train-wheels",
@@ -86,19 +100,21 @@
     {
       "id": "cat",
       "label": "Cat",
-      "status": "illustrative_app_example",
+      "status": "source_linked_reference_example",
       "visual_features": [
         {
           "id": "cat-ears",
           "label": "Two pointed triangular ears",
           "description": "Two pointed shapes at the top of the head.",
-          "visual_only": true
+          "visual_only": true,
+          "source_note": "PCVIS article example: triangle-shaped ears."
         },
         {
           "id": "cat-whiskers",
           "label": "Long lines extending from the muzzle",
           "description": "Thin lines extending outward from both sides of the muzzle.",
-          "visual_only": true
+          "visual_only": true,
+          "source_note": "PCVIS article example: whiskers."
         },
         {
           "id": "cat-tail",
@@ -129,6 +145,31 @@
           "id": "mug-body",
           "label": "Tall cup-shaped body",
           "description": "A broad upper body narrowing slightly toward the base.",
+          "visual_only": true
+        }
+      ]
+    },
+    {
+      "id": "elephant",
+      "label": "Elephant",
+      "status": "source_linked_reference_example",
+      "visual_features": [
+        {
+          "id": "elephant-body",
+          "label": "Large body",
+          "description": "A large central body shape.",
+          "visual_only": true
+        },
+        {
+          "id": "elephant-ears",
+          "label": "Big floppy ears",
+          "description": "Large ears extending out from the sides of the head.",
+          "visual_only": true
+        },
+        {
+          "id": "elephant-trunk",
+          "label": "Long trunk",
+          "description": "A long trunk extending down from the front of the head.",
           "visual_only": true
         }
       ]
