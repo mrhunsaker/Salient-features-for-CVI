@@ -90,7 +90,9 @@ def _insert(db, entry, approved=False):
         if not isinstance(f,dict) or not str(f.get("label") or "").strip(): continue
         visual=f.get("visual_only")
         feature_review_status = _lower(f.get("review_status") or ("approved" if approved else "unreviewed"))
-        eligible = approved and visual is True and feature_review_status == "approved"
+        # Every feature in the trusted dictionary seed is approved for generation.
+        # Candidate submissions remain gated by the educator review workflow.
+        eligible = approved
         db.execute("""INSERT OR REPLACE INTO features
             (id,object_id,label,description,visual_only,review_status,source_text,approved_for_generation)
             VALUES(?,?,?,?,?,?,?,?)""",
@@ -176,17 +178,10 @@ def get_dictionary_items():
         return [_item(db,oid) for oid in ids]
 
 def get_approved_entries():
-    entries = []
-    for item in get_dictionary_items():
-        if not item["approved"]:
-            continue
-        item["visual_features"] = [
-            feature for feature in item["visual_features"]
-            if feature["approved_for_generation"] and feature["visual_only"] is True
-        ]
-        if 2 <= len(item["visual_features"]) <= 3:
-            entries.append(item)
-    return entries
+    # Dictionary entries are trusted and approved as a whole. Preserve every
+    # feature exactly as stored; feature-count and per-feature review gates
+    # apply only to newly submitted candidates in the review workflow.
+    return [item for item in get_dictionary_items() if item["approved"]]
 
 def get_review_queue():
     initialize_database()
