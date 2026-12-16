@@ -5,6 +5,9 @@ All notable project changes are documented here. This project currently uses a l
 ## [Unreleased]
 
 ### Added
+- Added an educator review queue for dictionary candidates, with editable object and feature descriptions, visual-only flags, per-feature approve/reject decisions, and object-level approval/rejection.
+- Enforced the generation gate in the SQLite query: only educator-approved objects with two or three explicitly approved visual-only features reach the generator.
+- Added tests for review-queue behavior, rejection, and approval validation.
 - Imported the user-supplied CVI salient-features Markdown table as a separate review-only candidate bank: 476 source rows consolidated into 417 object candidates and 1,245 candidate feature phrases, retaining source variants.
 - Added explicit salient-feature quality criteria and visual-rendering safeguards to the image-generation prompt and provider prompt assembly.
 - Expanded educator curation and data-model documentation for imported candidate records.
