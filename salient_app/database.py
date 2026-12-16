@@ -107,7 +107,10 @@ def initialize_database(seed_json: Path | None=None, path: Path | None=None):
         CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
         """)
         _fts(db)
-        _normalize_database_text(db)
+        schema = db.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()
+        if not schema or schema[0] != "2":
+            _normalize_database_text(db)
+            _reindex(db)
         if seed_json and seed_json.exists():
             seed_bytes=seed_json.read_bytes()
             digest=hashlib.sha256(seed_bytes).hexdigest()
@@ -119,7 +122,6 @@ def initialize_database(seed_json: Path | None=None, path: Path | None=None):
                 for e in data.get("candidate_entries",[]): _insert(db,e,False)
                 _reindex(db)
                 db.execute("INSERT OR REPLACE INTO metadata VALUES('seed_digest',?)",(digest,))
-        _reindex(db)
         db.execute("INSERT OR REPLACE INTO metadata VALUES('schema_version','2')")
     return target
 
