@@ -29,5 +29,4 @@ All notable project changes are documented here. This project currently uses a l
 - Dictionary extraction from the interactive source site is partial; starter entries include app-authored and source-linked examples.
 - Runtime provider, accessibility, and Windows packaging validation remain necessary.
 
-[Unreleased]: https://github.com/mrhunsaker/Salient-features-for-CVI/compare/main...HEAD
-[0.2.0]: https://github.com/mrhunsaker/Salient-features-for-CVI/releases/tag/v0.2.0
+[Unreleased]: https://github.com/mrhunsaker/Salient-features-for-CVI/compare/main...docs/comprehensive-zensical-site
