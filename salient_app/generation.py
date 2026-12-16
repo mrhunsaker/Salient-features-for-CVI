@@ -184,6 +184,8 @@ def _clean_svg(raw: str, features: list[dict]) -> bytes:
     overlays = next((n for n in root.iter() if n.attrib.get("id") == "feature-overlays"), None)
     if object_group is None or not list(object_group):
         raise GenerationError("SVG must contain a complete object inside <g id='object-art'>.")
+    if any("#ff3038" in (node.attrib.get("stroke", "") + node.attrib.get("fill", "")).lower() for node in object_group.iter()):
+        raise GenerationError("The whole object art must not contain red feature-highlight strokes.")
     if overlays is None:
         raise GenerationError("SVG must contain <g id='feature-overlays'> with independently toggleable feature groups.")
     groups = {n.attrib.get("data-feature-id"): n for n in overlays.iter() if n is not overlays and n.attrib.get("data-feature-id")}
