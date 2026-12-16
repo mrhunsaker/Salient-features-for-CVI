@@ -1,5 +1,5 @@
 from __future__ import annotations
-import argparse, json, os, sys, threading, webbrowser
+import argparse, json, os, sys, threading, webbrowser, uuid
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -9,6 +9,36 @@ from salient_app.generation import DICTIONARY_PATH, GenerationError, generate_fe
 
 HOST="127.0.0.1"
 PORT=8765
+GENERATION_JOBS={}
+GENERATION_JOBS_LOCK=threading.Lock()
+
+
+def _append_generation_event(job_id, event):
+    with GENERATION_JOBS_LOCK:
+        job=GENERATION_JOBS.get(job_id)
+        if job is not None:
+            job["events"].append({**event,"sequence":len(job["events"])+1})
+
+
+def _run_generation_job(job_id, object_id, provider):
+    with GENERATION_JOBS_LOCK:
+        GENERATION_JOBS[job_id]["state"]="running"
+    try:
+        archive,manifest=generate_feature_zip(object_id,provider,progress_callback=lambda event:_append_generation_event(job_id,event))
+        with GENERATION_JOBS_LOCK:
+            GENERATION_JOBS[job_id].update({"state":"complete","archive":archive,"manifest":manifest})
+    except Exception as exc:
+        with GENERATION_JOBS_LOCK:
+            GENERATION_JOBS[job_id].update({"state":"failed","error":str(exc)})
+
+
+def _start_generation_job(object_id, provider):
+    job_id=uuid.uuid4().hex
+    with GENERATION_JOBS_LOCK:
+        GENERATION_JOBS[job_id]={"state":"queued","events":[],"archive":None,"manifest":None,"error":None}
+    thread=threading.Thread(target=_run_generation_job,args=(job_id,object_id,provider),daemon=True)
+    thread.start()
+    return job_id
 STATIC_DIR=Path(__file__).resolve().parent/"static"
 ROOT_DIR=Path(sys.executable).resolve().parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parent.parent
 
@@ -36,6 +66,26 @@ class AppHandler(SimpleHTTPRequestHandler):
         if route.startswith("/api/"): initialize_database(DICTIONARY_PATH)
         if route=="/api/config":
             self._json(200,{"providers":provider_status(),"default_provider":os.getenv("DEFAULT_AI_PROVIDER","chatgpt")}); return
+        if route=="/api/generate/status":
+            job_id=parse_qs(urlparse(self.path).query).get("job_id",[""])[0]
+            with GENERATION_JOBS_LOCK:
+                job=GENERATION_JOBS.get(job_id)
+                if job is None:
+                    self._json(404,{"error":"Generation job not found."}); return
+                self._json(200,{"job_id":job_id,"state":job["state"],"events":job["events"],"error":job["error"],"manifest":job["manifest"]}); return
+        if route=="/api/generate/download":
+            job_id=parse_qs(urlparse(self.path).query).get("job_id",[""])[0]
+            with GENERATION_JOBS_LOCK:
+                job=GENERATION_JOBS.get(job_id)
+                if job is None:
+                    self._json(404,{"error":"Generation job not found."}); return
+                if job["state"]!="complete":
+                    self._json(409,{"error":"The generated archive is not ready yet."}); return
+                archive=job["archive"]
+            self.send_response(200); self.send_header("Content-Type","application/zip")
+            self.send_header("Content-Disposition",'attachment; filename="salient-features.zip"')
+            self.send_header("Content-Length",str(len(archive))); self.send_header("Cache-Control","no-store")
+            self.end_headers(); self.wfile.write(archive); return
         if route=="/api/dictionary":
             self._json(200,{"entries":get_dictionary_entries(),"items":get_dictionary_items(),"database_path":str(database_path())}); return
         if route=="/api/dictionary/review":
@@ -64,12 +114,8 @@ class AppHandler(SimpleHTTPRequestHandler):
                 self._json(200,import_dictionary(payload)); return
             if route=="/api/dictionary/review":
                 self._json(200,{"item":save_review_item(payload)}); return
-            archive,_=generate_feature_zip(str(payload.get("object_id","")),str(payload.get("provider","")))
-            filename=f"salient-features-{payload.get('object_id','item')}.zip"
-            self.send_response(200); self.send_header("Content-Type","application/zip")
-            self.send_header("Content-Disposition",f'attachment; filename="{filename}"')
-            self.send_header("Content-Length",str(len(archive))); self.send_header("Cache-Control","no-store")
-            self.end_headers(); self.wfile.write(archive)
+            job_id=_start_generation_job(str(payload.get("object_id","")),str(payload.get("provider","")))
+            self._json(202,{"job_id":job_id,"state":"queued"})
         except GenerationError as exc: self._json(400,{"error":str(exc)})
         except (ValueError,json.JSONDecodeError,UnicodeDecodeError) as exc: self._json(400,{"error":f"Invalid request: {exc}"})
         except Exception as exc: self._json(500,{"error":f"Application error: {exc}"})
