@@ -23,7 +23,7 @@ class GenerationProgressTests(unittest.TestCase):
         self.svg = b'<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="#ff3038"/></svg>'
 
     @patch.dict("os.environ", {"OPENAI_MODEL": "test-model"})
-    @patch("salient_app.generation.cairosvg.svg2png", return_value=b"png")
+    @patch("salient_app.generation._render_png", return_value=b"png")
     @patch("salient_app.generation._clean_svg")
     @patch("salient_app.generation._call_provider", return_value="<svg>model output</svg>")
     @patch("salient_app.generation._read_json")
