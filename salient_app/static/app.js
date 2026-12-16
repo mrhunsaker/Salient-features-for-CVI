@@ -312,7 +312,7 @@
     const payload={
       label:el("new-item-label").value.trim(),category:el("new-item-category").value.trim(),
       description:el("new-item-description").value.trim(),source_note:el("new-item-source").value.trim(),
-      features:el("new-item-features").value.split("\\n").map(x=>x.trim()).filter(Boolean)
+      features:el("new-item-features").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean)
     };
     try{
       const response=await fetch("/api/dictionary/items",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
