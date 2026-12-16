@@ -4,11 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "salient-features-cvi"
-version = "0.1.0"
+version = "0.2.0"
 description = "Accessible salient visual features teaching tool for CVI"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [\n  "python-dotenv>=1.0.1",\n  "CairoSVG>=2.7.1",\n]
+dependencies = [
+  "python-dotenv>=1.0.1",
+  "CairoSVG>=2.7.1",
+]
 
 [project.scripts]
 serve = "salient_app.server:main"
