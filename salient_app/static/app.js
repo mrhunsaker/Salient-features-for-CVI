@@ -35,6 +35,16 @@
         { id: "cat-tail", name: "Curved tail", path: "M735 520 C900 600 900 340 800 390" }
       ]
     },
+    elephant: {
+      name: "Elephant",
+      note: "Notice the large body, broad ears, and long trunk. Choose the details that are most visible and meaningful for this learner.",
+      art: '<ellipse cx="470" cy="405" rx="235" ry="165" fill="#b99a7b" stroke="#fff0d8" stroke-width="12"/><ellipse cx="680" cy="285" rx="135" ry="125" fill="#b99a7b" stroke="#fff0d8" stroke-width="12"/><path d="M640 250 C530 95 420 170 465 340 C500 410 590 385 625 330" fill="#c9aa8c" stroke="#fff0d8" stroke-width="12"/><path d="M770 310 C875 370 850 500 785 520 C735 535 730 485 760 455" fill="none" stroke="#b99a7b" stroke-width="75" stroke-linecap="round"/><path d="M770 310 C875 370 850 500 785 520 C735 535 730 485 760 455" fill="none" stroke="#fff0d8" stroke-width="12" stroke-linecap="round"/><path d="M315 500 L300 625 Q360 650 405 620 L415 545 M535 545 L550 625 Q610 650 650 615 L625 480" fill="#b99a7b" stroke="#fff0d8" stroke-width="12"/><circle cx="720" cy="260" r="12" fill="#30231d"/>',
+      features: [
+        { id: "elephant-body", name: "Large body", path: "M235 405 A235 165 0 1 0 705 405 A235 165 0 1 0 235 405" },
+        { id: "elephant-ears", name: "Big floppy ears", path: "M640 250 C530 95 420 170 465 340 C500 410 590 385 625 330" },
+        { id: "elephant-trunk", name: "Long trunk", path: "M770 310 C875 370 850 500 785 520 C735 535 730 485 760 455" }
+      ]
+    },
     mug: {
       name: "Mug",
       note: "Look for the cup's round opening, tall body, and curved handle. These are visible structural features rather than the mug's use.",
@@ -359,6 +369,104 @@
   }
   el("download-image").addEventListener("click", () => downloadPng(true, "salient-features-" + (customName || current) + ".png"));
   el("download-original").addEventListener("click", () => downloadPng(false, "object-preview-" + (customName || current) + ".png"));
+
+
+  // Provider configuration is fetched from the local server. Secret API keys
+  // are never returned to this browser.
+  async function initializeGeneration() {
+    const status = el("provider-status");
+    try {
+      const [configResponse, dictionaryResponse] = await Promise.all([
+        fetch("/api/config"),
+        fetch("/api/dictionary")
+      ]);
+      if (!configResponse.ok || !dictionaryResponse.ok) throw new Error("Could not read local provider configuration or dictionary.");
+      const config = await configResponse.json();
+      const dictionary = await dictionaryResponse.json();
+      (dictionary.entries || []).forEach((entry) => {
+        const existing = objects[entry.id] || {};
+        const paths = new Map((existing.features || []).map(feature => [feature.id, feature.path]));
+        objects[entry.id] = {
+          name: entry.label,
+          note: existing.note || "Review these candidate visual features for the learner and image before instruction.",
+          art: existing.art || "",
+          features: (entry.visual_features || []).map(feature => ({
+            id: feature.id,
+            name: feature.label,
+            path: paths.get(feature.id) || ""
+          }))
+        };
+        if (!el("object-select").querySelector('option[value="' + entry.id + '"]')) {
+          const option = document.createElement("option");
+          option.value = entry.id;
+          option.textContent = entry.label;
+          el("object-select").append(option);
+        }
+      });
+      loadObject(current);
+      const select = el("ai-provider");
+      if (config.default_provider && [...select.options].some(option => option.value === config.default_provider)) {
+        select.value = config.default_provider;
+      }
+      const providers = config.providers || {};
+      function describeProvider() {
+        const provider = providers[select.value];
+        if (!provider || !provider.configured) {
+          status.textContent = select.value === "ollama"
+            ? "Ollama is not responding yet; start Ollama locally and check OLLAMA_BASE_URL."
+            : "Not configured. Add the matching API key to .env, then restart the app.";
+          return;
+        }
+        status.textContent = "Configured · " + provider.model + (select.value === "ollama" ? " · local endpoint" : " · API key stored locally");
+      }
+      select.addEventListener("change", describeProvider);
+      describeProvider();
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  el("generate-stimuli").addEventListener("click", async () => {
+    const button = el("generate-stimuli");
+    const provider = el("ai-provider").value;
+    const objectId = current;
+    if (!objects[objectId] || objectId.startsWith("generated-")) {
+      setPreviewStatus("Choose an object from the built-in dictionary before generating.");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Generating feature images…";
+    setPreviewStatus("Sending " + objects[objectId].name + " and its approved visual features to " + provider + ". This may take several minutes.");
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ object_id: objectId, provider })
+      });
+      if (!response.ok) {
+        let message = "Image generation failed.";
+        try { message = (await response.json()).error || message; } catch (_) {}
+        throw new Error(message);
+      }
+      const archive = await response.blob();
+      const url = URL.createObjectURL(archive);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "salient-features-" + objectId + ".zip";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setPreviewStatus("Generated and downloaded the SVG + PNG feature-image ZIP for " + objects[objectId].name + ".");
+    } catch (error) {
+      setPreviewStatus("Generation error: " + error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Generate images and download ZIP";
+    }
+  });
+
+  initializeGeneration();
 
   loadObject("shell");
 })();

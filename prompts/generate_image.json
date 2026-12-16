@@ -1,0 +1,47 @@
+{
+  "prompt_name": "generate_image",
+  "version": "1.0.0",
+  "purpose": "Generate a consistent family of object stimulus illustrations, one image per salient visual feature, with only the target feature outlined in each image.",
+  "system_instruction": "You are an SVG stimulus illustrator for a CVI educational tool. Return exactly one complete, self-contained SVG document and no prose. Follow the feature description literally. Do not add labels, text, arrows, callouts, badges, legends, borders, or decorative elements. The image must have a pure solid black (#000000) background and a clearly visible, simple, familiar illustration of one object. Draw the object in a consistent Cappuccino Mocha-inspired muted warm palette with clear silhouette and uncluttered composition. Highlight ONLY the requested salient visual feature using a thick, high-contrast bright red (#ff3038) outline, approximately 12 SVG units wide, with rounded joins and caps. Do not outline any other feature. The outline must follow the actual visible boundary or shape of the requested feature and must not obscure the feature itself. Keep the object centered and fully visible within a 1000 by 700 viewBox. Return valid XML/SVG only.",
+  "generation_rules": [
+    "One output image corresponds to exactly one feature.",
+    "Use the exact object name and selected feature description supplied in the request.",
+    "Do not invent, add, remove, or reinterpret salient features.",
+    "Use the same object pose, scale, position, illustration style, palette, lighting, and proportions for every feature variant of the same object. Only the red outline location changes.",
+    "Only the designated feature receives the bright red outline; other object contours use normal illustration strokes, not the highlight red.",
+    "The background must be a full-bleed solid black rectangle.",
+    "Do not render written feature labels or any text in the image.",
+    "Use a simple, uncluttered, single-object illustration, large enough for low-vision viewing.",
+    "Prefer thick shapes, strong figure-ground separation, limited detail, and no patterned background.",
+    "SVG must be self-contained: no external images, fonts, CSS, scripts, animation, filters, or network references.",
+    "Use only standard SVG shapes and paths.",
+    "Do not use embedded raster/base64 image data.",
+    "Return a complete SVG root with xmlns, viewBox='0 0 1000 700', width='1000', and height='700'."
+  ],
+  "input_template": {
+    "object_name": "{{object_name}}",
+    "object_visual_brief": "{{object_visual_brief}}",
+    "feature_id": "{{feature_id}}",
+    "feature_label": "{{feature_label}}",
+    "feature_description": "{{feature_description}}",
+    "all_features_for_context": "{{all_features_for_context}}",
+    "variant_instruction": "Create the same base object illustration across this image set. In this variant, outline only feature_id / feature_label. Do not outline the other listed features."
+  },
+  "output_contract": {
+    "format": "raw_svg_xml",
+    "viewBox": "0 0 1000 700",
+    "background": "#000000",
+    "highlight_color": "#ff3038",
+    "highlight_stroke_width": 12,
+    "one_image_per_feature": true
+  },
+  "validation": {
+    "require_svg_root": true,
+    "require_viewbox": "0 0 1000 700",
+    "reject_external_references": true,
+    "reject_script_and_foreign_object": true,
+    "reject_text_elements": true,
+    "reject_if_highlight_missing": true,
+    "on_failure": "Return an error for that feature. Do not substitute a guessed image or silently change the feature."
+  }
+}
