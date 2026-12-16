@@ -126,6 +126,9 @@ def _call_provider(provider: str, prompt: str) -> str:
 
 def _build_prompt(template: dict, entry: dict, feature: dict) -> str:
     rules = "\n".join(f"- {rule}" for rule in template["generation_rules"])
+    feature_criteria = "\n".join(
+        f"- {rule}" for rule in template.get("salient_feature_criteria", [])
+    )
     all_features = "; ".join(item["label"] for item in entry["visual_features"])
     brief = entry.get("image_brief", f"Create a clear, recognizable illustration of one {entry['label']}.")
     request = {
@@ -137,7 +140,15 @@ def _build_prompt(template: dict, entry: dict, feature: dict) -> str:
         "all_features_for_context": all_features,
         "variant_instruction": "Use the same base object design for the family of variants. Outline only the requested feature in this image."
     }
-    return template["system_instruction"] + "\n\nGeneration constraints:\n" + rules + "\n\nStimulus request (JSON):\n" + json.dumps(request, ensure_ascii=False, indent=2)
+    return (
+        template["system_instruction"]
+        + "\n\nSalient-feature quality criteria (apply as visual-rendering safeguards; do not reselect the feature):\n"
+        + feature_criteria
+        + "\n\nGeneration constraints:\n"
+        + rules
+        + "\n\nStimulus request (JSON):\n"
+        + json.dumps(request, ensure_ascii=False, indent=2)
+    )
 
 
 def _clean_svg(raw: str) -> bytes:
