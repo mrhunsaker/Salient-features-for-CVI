@@ -114,7 +114,10 @@ class DictionaryDatabaseTests(unittest.TestCase):
         payload["features"] = payload["features"][:1]
         with self.assertRaisesRegex(ValueError, "every existing feature"):
             database.save_review_item(payload)
-        payload["features"][1]["decision"] = "rejected"
+        payload["features"] = [{
+            "id": f["id"], "label": f["label"], "description": f["description"],
+            "visual_only": True, "decision": "approved" if index == 0 else "rejected"
+        } for index, f in enumerate(candidate["visual_features"])]
         with self.assertRaisesRegex(ValueError, "two or three"):
             database.save_review_item(payload)
         payload["features"] = [{
