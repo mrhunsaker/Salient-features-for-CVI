@@ -1,8 +1,8 @@
-name: Python tests
+name: Python tests and Windows packaged smoke test
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "fix/**"]
   pull_request:
   workflow_dispatch:
 
@@ -20,3 +20,23 @@ jobs:
         run: node --check salient_app/static/app.js
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+
+  windows-package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install application and PyInstaller
+        run: python -m pip install -e . pyinstaller
+      - name: Build Windows executable
+        run: python -m PyInstaller --clean --noconfirm SalientFeatures.spec
+      - name: Smoke-test packaged executable
+        run: dist\SalientFeaturesStudio.exe --smoke-test --no-pause
+      - name: Upload packaged executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SalientFeaturesStudio-windows
+          path: dist/SalientFeaturesStudio.exe
+          if-no-files-found: error

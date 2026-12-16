@@ -12,7 +12,40 @@ from pathlib import Path
 from typing import Callable
 from xml.etree import ElementTree as ET
 
-import cairosvg
+
+def _render_png(svg_bytes: bytes, output_width: int, output_height: int) -> bytes:
+    # CairoSVG loads the native Cairo DLL through cairocffi. On Windows, make
+    # common GTK runtime locations discoverable before importing cairocffi.
+    if os.name == "nt":
+        candidates = [
+            Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "gtk" / "bin",
+            Path(sys.executable).resolve().parent / "gtk" / "bin",
+            Path(os.getenv("ProgramFiles", "C:/Program Files")) / "GTK3-Runtime Win64" / "bin",
+        ]
+        dll_dirs = [str(path) for path in candidates if path.is_dir()]
+        if dll_dirs:
+            existing = os.getenv("CAIROCFFI_DLL_DIRECTORIES", "")
+            combined = [*dll_dirs, *(existing.split(os.pathsep) if existing else [])]
+            os.environ["CAIROCFFI_DLL_DIRECTORIES"] = os.pathsep.join(dict.fromkeys(combined))
+            for directory in dll_dirs:
+                try:
+                    _CAIRO_DLL_HANDLES.append(os.add_dll_directory(directory))
+                except (AttributeError, OSError):
+                    pass
+    try:
+        import cairosvg
+    except (ImportError, OSError) as exc:
+        raise GenerationError(
+            "PNG rendering could not load CairoSVG or its native Cairo library. "
+            "Install the GTK3/Cairo runtime for Windows, then restart the app."
+        ) from exc
+    return cairosvg.svg2png(
+        bytestring=svg_bytes, output_width=output_width, output_height=output_height
+    )
+
+
+_CAIRO_DLL_HANDLES = []
+
 
 from salient_app.database import get_approved_entries, initialize_database
 
@@ -240,11 +273,11 @@ def generate_feature_zip(object_id: str, provider: str, progress_callback: Calla
         })
     archive = io.BytesIO()
     with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as bundle:
-        base_png = cairosvg.svg2png(bytestring=base_svg,output_width=2000,output_height=1400)
+        base_png = _render_png(base_svg, 2000, 1400)
         bundle.writestr(manifest["base_svg"],base_svg); bundle.writestr(manifest["base_png"],base_png)
         for index,feature in enumerate(features,start=1):
             variant_svg = _feature_variant(base_svg,feature["id"])
-            variant_png = cairosvg.svg2png(bytestring=variant_svg,output_width=2000,output_height=1400)
+            variant_png = _render_png(variant_svg, 2000, 1400)
             safe_feature = re.sub(r"[^a-z0-9-]+","-",feature["id"].lower()).strip("-")
             stem = f"{safe_object}/{index:02d}-{safe_feature}"
             bundle.writestr(stem+".svg",variant_svg); bundle.writestr(stem+".png",variant_png)
