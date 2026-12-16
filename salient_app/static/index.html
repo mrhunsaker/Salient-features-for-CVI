@@ -32,12 +32,18 @@
         <section aria-labelledby="object-title">
           <h2 id="object-title">1. Choose an object</h2>
           <label for="object-select">Object library</label>
-          <select id="object-select">
-            <option value="shell">Shell</option>
-            <option value="train">Train</option>
-            <option value="cat">Cat</option>
-            <option value="mug">Mug</option>
-          </select>
+          <label for="dictionary-search">Search the full dictionary</label>
+          <input id="dictionary-search" type="text" maxlength="120" placeholder="Search objects, aliases, or features">
+          <button id="search-dictionary" class="button secondary" type="button">Search dictionary</button>
+          <label for="object-select">Matching objects</label>
+          <select id="object-select"><option value="shell">Shell</option></select>
+          <div class="dictionary-actions">
+            <button id="open-add-item" class="button primary" type="button">Add new item to dictionary</button>
+            <button id="export-dictionary" class="button secondary" type="button">Export dictionary JSON</button>
+            <label class="button secondary import-button" for="import-dictionary">Import dictionary JSON</label>
+            <input id="import-dictionary" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p id="dictionary-status" class="hint" role="status" aria-live="polite">Search across approved and review-only items.</p>
           <label class="upload-label" for="image-upload">Or use your own object image</label>
           <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
           <p class="hint">Use a clear image with one object and minimal background detail.</p>
@@ -122,6 +128,19 @@
       </section>
     </div>
   </main>
+  <dialog id="add-item-dialog" aria-labelledby="add-item-title">
+    <form id="add-item-form">
+      <h2 id="add-item-title">Add new item to dictionary</h2>
+      <p class="hint">All fields are required. Submissions are saved as review-only candidates and are not available for image generation until educator approval.</p>
+      <label for="new-item-label">Object name</label><input id="new-item-label" type="text" maxlength="100" required>
+      <label for="new-item-category">Category</label><input id="new-item-category" type="text" maxlength="80" placeholder="e.g. Household objects" required>
+      <label for="new-item-description">Object description</label><textarea id="new-item-description" rows="3" maxlength="1200" required></textarea>
+      <label for="new-item-source">Source / provenance</label><input id="new-item-source" type="text" maxlength="500" placeholder="Where did this item or description come from?" required>
+      <label for="new-item-features">Candidate visual features</label><textarea id="new-item-features" rows="5" placeholder="Enter one feature per line" required></textarea>
+      <p class="hint">Enter 1–12 feature descriptions, one per line. Each remains unreviewed until an educator checks it against an actual image.</p>
+      <div class="dialog-actions"><button class="button primary" type="submit">Save candidate item</button><button id="cancel-add-item" class="button secondary" type="button">Cancel</button></div>
+    </form>
+  </dialog>
   <footer><p>Designed for accessible visual learning. Feature selections should be individualized for each learner.</p></footer>
   <script src="app.js"></script>
 </body>

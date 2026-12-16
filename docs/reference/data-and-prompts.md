@@ -2,7 +2,7 @@
 
 ## Dictionary
 
-`data/salient_features_dictionary.json` is the source of truth for object entries and feature metadata. It separates educator-approved `entries` from the imported, unreviewed `candidate_entries` bank. Only approved `entries` are exposed to the current object selector and generator. See [Dictionary and feature data model](../architecture/feature-data-model.md).
+SQLite is the runtime source of truth for object entries, aliases, features, and review status. The bundled `data/salient_features_dictionary.json` seeds a new local database and remains the portable import/export format. FTS5 searches names, aliases, categories, and feature descriptions. The object selector can find approved and candidate records; the generator receives only educator-approved records. See [Dictionary and feature data model](../architecture/feature-data-model.md).
 
 ## Image prompt
 
