@@ -58,6 +58,7 @@
   let features = [];
   let drawing = false;
   let points = [];
+  let keyboardPoint = { x: 500, y: 350 };
   let visible = new Set();
 
   function contrastColor() {
@@ -168,6 +169,36 @@
     el("draw-help").textContent = "Drawing is off. Select Start drawing to trace another feature.";
   }
 
+  svg.addEventListener("keydown", (event) => {
+    if (!drawing) return;
+    const step = event.shiftKey ? 20 : 6;
+    const moves = {
+      ArrowLeft: [-step, 0], ArrowRight: [step, 0],
+      ArrowUp: [0, -step], ArrowDown: [0, step]
+    };
+    if (moves[event.key]) {
+      event.preventDefault();
+      if (!points.length) points.push({ ...keyboardPoint });
+      keyboardPoint = {
+        x: Math.max(0, Math.min(1000, keyboardPoint.x + moves[event.key][0])),
+        y: Math.max(0, Math.min(700, keyboardPoint.y + moves[event.key][1]))
+      };
+      points.push({ ...keyboardPoint });
+      updateActiveStroke();
+      el("draw-help").textContent = "Keyboard trace point " + Math.round(keyboardPoint.x) + ", " + Math.round(keyboardPoint.y) + ". Use arrow keys to continue; Enter finishes; Escape cancels.";
+      return;
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (points.length >= 2) finishDrawing();
+      else { points.push({ ...keyboardPoint }); updateActiveStroke(); }
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      el("draw-toggle").click();
+    }
+  });
+
   svg.addEventListener("pointerdown", (event) => {
     if (!drawing) return;
     event.preventDefault();
@@ -191,6 +222,12 @@
   el("draw-toggle").addEventListener("click", () => {
     drawing = !drawing;
     svg.classList.toggle("drawing", drawing);
+    if (drawing) {
+      keyboardPoint = { x: 500, y: 350 };
+      points = [{ ...keyboardPoint }];
+      updateActiveStroke();
+      svg.focus();
+    }
     el("draw-toggle").setAttribute("aria-pressed", String(drawing));
     el("draw-toggle").textContent = drawing ? "Cancel drawing" : "Start drawing";
     el("finish-draw").disabled = !drawing;
