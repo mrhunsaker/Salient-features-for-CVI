@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "title": "Salient Features Dictionary",
   "source": {
     "title": "Salient Features Collaborative",
@@ -7,7 +7,7 @@
     "about_url": "https://cvicollaborative.wixsite.com/salientfeatures/about-the-salient-features-dictiona",
     "attribution": "Based on the work and ideas of Christine Roman-Lantzy, Ph.D.",
     "extraction_status": "partial",
-    "limitation": "The Wix page exposes the site introduction and About text to text extraction, but not the interactive dictionary entries. The records below are clearly marked as app-authored starter examples; they are not represented as a complete transcription of the Collaborative's dictionary.",
+    "limitation": "The Wix page exposes the site introduction and About text to text extraction, but not the interactive dictionary entries. The five records in entries are app-authored starter examples or source-linked PCVIS examples; they are not represented as a complete transcription of the Collaborative's dictionary. A separate candidate_entries bank was imported from a user-supplied Markdown export (476 rows consolidated into 417 object candidates). That export is preserved as user-supplied source material, but its completeness and fidelity to the original interactive dictionary have not been independently verified. Candidate records are unreviewed and are not approved for generation.",
     "principle": "There is no single universally correct feature set for an object. Feature selection must be individualized for the learner.",
     "related_reference": {
       "title": "Salient Features and Comparative Thought",
