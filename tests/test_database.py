@@ -13,7 +13,7 @@ class DictionaryDatabaseTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.db_path = self.root / "profile" / "salient_features.db"
-        self.patch_path = patch.object(database, "database_path", return_value=self.db_path)
+        self.real_database_path = database.database_path\n        self.patch_path = patch.object(database, "database_path", return_value=self.db_path)
         self.patch_path.start()
         self.addCleanup(self.patch_path.stop)
         self.seed = self.root / "seed.json"
@@ -40,7 +40,7 @@ class DictionaryDatabaseTests(unittest.TestCase):
     def test_platform_database_directory_defaults(self):
         with patch.object(database.platform, "system", return_value="Linux"), \
              patch.dict("os.environ", {"XDG_CONFIG_HOME": ""}):
-            self.assertEqual(database.database_path(), Path.home() / ".config" / "SalientFeatures" / "salient_features.db")
+            self.assertEqual(self.real_database_path(), Path.home() / ".config" / "SalientFeatures" / "salient_features.db")
 
     def test_fts5_finds_alias_and_feature_text(self):
         alias_results = database.search_dictionary("sedan")
