@@ -9,7 +9,7 @@ The file contains:
 - Source provenance and extraction limitations.
 - A methodology definition and include/exclude guidance.
 - Recommended feature count and learner-specificity principle.
-- Object entries and their feature records.
+- Approved object entries and their feature records.\n- A separate imported `candidate_entries` bank containing unreviewed source suggestions and original source variants.\n- `source_datasets` provenance for imported source files.
 - Review requirements.
 
 ## Object entry
@@ -46,13 +46,13 @@ A simplified entry:
 
 Feature IDs should be stable, lowercase, and hyphen-separated. Changing an ID changes archive filenames and may affect downstream references.
 
-## Entry eligibility
+## Imported candidate entries\n\n`candidate_entries` stores the user-supplied dictionary export without treating every row as approved instructional content. Repeated object names are consolidated; alternate spellings are kept in `aliases`; original feature phrases are kept in `source_variants`; and split phrases are stored as `candidate_features` with `review_status: unreviewed` and `visual_only: null`. These are editorial candidates only. The current server loads only `entries` for the object selector and generation endpoint, so candidate records cannot be generated directly.\n\nTo promote a candidate, an educator must inspect the actual image, revise each phrase into a specific observable visual description, confirm discriminative and learner-specific value, and add approved records to `entries` with `visual_only: true`. Record provenance and review status. Do not simply copy candidate phrases into `visual_features`.\n\n## Entry eligibility
 
 The current generator requires between two and three feature records, and every record must explicitly set `visual_only` to boolean `true`. It does not currently enforce all educational quality criteria programmatically. Human review remains necessary.
 
 ## Provenance status
 
-Current records use:
+Current approved records use:
 - `illustrative_app_example` for app-authored starter examples.
 - `source_linked_reference_example` for examples associated with the cited PCVIS article.
 
