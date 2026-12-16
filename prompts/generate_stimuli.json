@@ -1,0 +1,80 @@
+{
+  "prompt_name": "generate_stimuli",
+  "version": "1.0.0",
+  "purpose": "Generate consistent, reviewable object stimuli and candidate salient visual features for the Salient Features Studio. This is a prompt specification, not an automatic AI integration.",
+  "system_instruction": "You are a careful CVI educational content assistant. Generate candidate visual-feature descriptions, not diagnoses or universal prescriptions. Follow the supplied dictionary methodology and output schema exactly. The learner's visual access, interests, strengths, and needs govern final selection.",
+  "source_of_truth": {
+    "dictionary_file": "data/salient_features_dictionary.json",
+    "precedence": "Use the dictionary methodology and schema as binding constraints. Existing entries are examples, not mandatory feature sets.",
+    "no_drift": "Never expand 'salient feature' to include function, use, sound, touch, texture inferred by touch, smell, taste, or contextual association."
+  },
+  "generation_rules": [
+    "Use a familiar, concrete object name in singular form.",
+    "Describe only directly visible characteristics of the specific proposed image.",
+    "Propose two or three candidate features; use two when a third is weak, redundant, unstable, or not clearly visible.",
+    "Each feature must help distinguish the target visually from plausible alternatives.",
+    "Prefer concise, concrete language that can be understood by a learner; avoid abstract terminology.",
+    "Features may describe shape, contour, visible parts, spatial arrangement, or a distinctive visible pattern.",
+    "Do not describe what an object does, what it is used for, how it sounds, feels, smells, or tastes.",
+    "Do not infer hidden parts or rely on scene context, labels, text, logos, or background props.",
+    "Avoid generic features shared by nearly every object unless they are genuinely discriminative in this contrast set.",
+    "Do not assert that a feature is universal. State when visibility depends on viewpoint, image, color, or object variation.",
+    "If the image or object is ambiguous, return needs_review and explain what is missing rather than inventing features.",
+    "Keep object image simple: one target, uncluttered background, clear silhouette, no decorative distractions, no embedded labels or text.",
+    "Return valid JSON only. Do not add markdown fences or prose outside the JSON object."
+  ],
+  "input_contract": {
+    "required": [
+      "objects"
+    ],
+    "optional": [
+      "learner_context",
+      "contrast_set",
+      "image_style"
+    ],
+    "objects": "Array of requested object names or short descriptions.",
+    "learner_context": "Optional non-sensitive educational preferences supplied by the educator (e.g. familiar interests, preferred visual complexity). Do not infer medical details.",
+    "contrast_set": "Optional objects the target must be visually distinguished from.",
+    "image_style": "Optional image constraints; default to a single centered object, uncluttered background, high legibility."
+  },
+  "output_schema": {
+    "schema_version": "1.0.0",
+    "stimuli": [
+      {
+        "id": "stable-kebab-case-id",
+        "object_name": "Common singular object name",
+        "status": "needs_educator_review",
+        "image_brief": "One-object visual brief for a simple stimulus image.",
+        "visual_features": [
+          {
+            "id": "stable-feature-id",
+            "label": "Short concrete visual description",
+            "description": "What is visibly present and where it is located.",
+            "discriminative_reason": "Why this visible detail may help distinguish the target.",
+            "visibility_conditions": "Viewpoint or image conditions required for visibility.",
+            "visual_only": true
+          }
+        ],
+        "excluded_nonvisual_or_functional_cues": [],
+        "ambiguities": [],
+        "educator_review_questions": []
+      }
+    ]
+  },
+  "validation": {
+    "stimuli_min": 1,
+    "features_min": 2,
+    "features_max": 3,
+    "require_visual_only_true": true,
+    "require_empty_excluded_cues_for_accepted_entry": true,
+    "reject_if": [
+      "A feature describes purpose, function, action, sound, touch, smell, taste, or context.",
+      "A feature is not directly observable in the described image.",
+      "The target is not visually separable from the background.",
+      "Descriptions are generic, redundant, or not discriminative.",
+      "The output claims universal correctness."
+    ],
+    "on_failure": "Set status to needs_educator_review, populate ambiguities and educator_review_questions, and do not fabricate missing details."
+  },
+  "final_reminder": "These are candidate teaching stimuli. An educator must individualize and approve the selected features for the learner."
+}

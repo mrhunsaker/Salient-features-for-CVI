@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Salient Features Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">CVI VISUAL LEARNING TOOL</p>
+      <h1>Salient Features Studio</h1>
+      <p class="subtitle">Notice the details that help us recognize an object.</p>
+    </div>
+    <span class="theme-chip">Cappuccino Mocha</span>
+  </header>
+
+  <main id="main">
+    <section class="intro panel" aria-labelledby="about-title">
+      <div>
+        <h2 id="about-title">Look for what makes it recognizable</h2>
+        <p>Choose a familiar object, then explore two or three defining visual features. Features are visual details—not what an object does, sounds like, or feels like.</p>
+      </div>
+      <p class="principle">Start with familiar objects. Keep the visual field simple.</p>
+    </section>
+
+    <div class="workspace">
+      <aside class="sidebar panel" aria-label="Object and feature controls">
+        <section aria-labelledby="object-title">
+          <h2 id="object-title">1. Choose an object</h2>
+          <label for="object-select">Object library</label>
+          <select id="object-select">
+            <option value="shell">Shell</option>
+            <option value="train">Train</option>
+            <option value="cat">Cat</option>
+            <option value="mug">Mug</option>
+          </select>
+          <label class="upload-label" for="image-upload">Or use your own object image</label>
+          <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <p class="hint">Use a clear image with one object and minimal background detail.</p>
+          <label class="upload-label" for="stimuli-upload">Import generated stimuli JSON</label>
+          <input id="stimuli-upload" type="file" accept="application/json,.json">
+          <p class="hint">Imports candidate objects and 2–3 visual-only feature descriptions. Review them, upload each object's image, and draw its outlines before teaching.</p>
+        </section>
+
+        <hr>
+        <section aria-labelledby="features-title">
+          <h2 id="features-title">2. Explore salient features</h2>
+          <p class="hint">Select a feature to emphasize it. The sample descriptions are editable.</p>
+          <ul id="feature-list" class="feature-list" aria-label="Salient visual features"></ul>
+          <div class="feature-actions">
+            <button id="show-all" class="button secondary" type="button">Show all features</button>
+            <button id="hide-all" class="button secondary" type="button">Hide outlines</button>
+          </div>
+        </section>
+
+        <hr>
+        <section aria-labelledby="draw-title">
+          <h2 id="draw-title">3. Add a feature outline</h2>
+          <p class="hint">For uploaded images or individualized teaching, trace a visual detail directly on the preview.</p>
+          <label for="feature-name">Feature description</label>
+          <input id="feature-name" type="text" maxlength="80" placeholder="e.g. curved handle">
+          <div class="draw-actions">
+            <button id="draw-toggle" class="button secondary" type="button" aria-pressed="false">Start drawing</button>
+            <button id="finish-draw" class="button secondary" type="button" disabled>Finish outline</button>
+          </div>
+          <p id="draw-help" class="hint" aria-live="polite">Drawing is off. Select Start drawing, then use a mouse, touch, stylus, or keyboard arrow keys. Press Enter to finish and Escape to cancel.</p>
+        </section>
+
+        <hr>
+        <section aria-labelledby="prompt-title">
+          <h2 id="prompt-title">Future object-list prompt</h2>
+          <p class="hint">Prompt integration is intentionally prepared as a later step. This field is a planning note; it does not call an AI service.</p>
+          <textarea id="prompt-notes" rows="4" aria-label="Notes for the future object list generation prompt" placeholder="Add your future object-list prompt requirements here..."></textarea>
+        </section>
+      </aside>
+
+      <section class="preview-column" aria-label="Object preview and export">
+        <div class="panel preview-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">OBJECT PREVIEW</p>
+              <h2 id="preview-title">Shell</h2>
+            </div>
+            <span class="contrast-note">High-contrast view</span>
+          </div>
+          <div class="preview-wrap">
+            <svg id="object-preview" viewBox="0 0 1000 700" role="img" aria-labelledby="svg-title svg-desc" tabindex="0">
+              <title id="svg-title">Shell with highlighted salient features</title>
+              <desc id="svg-desc">A shell illustration. Highlighted visual features are shown with thick outlines.</desc>
+              <rect width="1000" height="700" fill="#111111"></rect>
+              <g id="object-art"></g>
+              <g id="feature-overlays" aria-hidden="true"></g>
+              <path id="active-stroke" class="active-stroke" d="" aria-hidden="true"></path>
+            </svg>
+          </div>
+          <div class="preview-footer">
+            <p id="preview-status" role="status" aria-live="polite">Showing the shell and its salient features.</p>
+            <div class="export-actions">
+              <button id="download-image" class="button primary" type="button">Download highlighted PNG</button>
+              <button id="download-original" class="button secondary" type="button">Download object preview</button>
+            </div>
+          </div>
+        </div>
+        <section class="panel guidance" aria-labelledby="guidance-title">
+          <h2 id="guidance-title">Teaching note</h2>
+          <p id="teaching-note">Use two or three consistent visual details to support recognition. Adapt feature selection, color, and complexity to the learner.</p>
+        </section>
+      </section>
+    </div>
+  </main>
+  <footer><p>Designed for accessible visual learning. Feature selections should be individualized for each learner.</p></footer>
+  <script src="app.js"></script>
+</body>
+</html>

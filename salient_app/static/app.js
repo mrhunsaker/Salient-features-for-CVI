@@ -1,0 +1,364 @@
+(() => {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  const RED = "#ff3038";
+  const ALT = "#ffe45c";
+  const objects = {
+    shell: {
+      name: "Shell",
+      note: "Invite the learner to notice the shell's curved outer edge and the repeated ridges. Use only the details that are meaningful for this learner.",
+      art: '<path d="M180 555 C205 340 330 155 500 120 C670 155 795 340 820 555 Q500 650 180 555Z" fill="#d9a56d" stroke="#fff0d8" stroke-width="12"/><path d="M500 125 Q430 335 180 555 M500 125 Q470 365 340 600 M500 125 L500 620 M500 125 Q560 365 660 600 M500 125 Q570 335 820 555" fill="none" stroke="#98633f" stroke-width="17" stroke-linecap="round"/>',
+      features: [
+        { id: "shell-edge", name: "Curved outer shell", path: "M180 555 C205 340 330 155 500 120 C670 155 795 340 820 555" },
+        { id: "shell-ridges", name: "Several raised ridges", path: "M500 125 Q430 335 180 555 M500 125 Q470 365 340 600 M500 125 L500 620 M500 125 Q560 365 660 600 M500 125 Q570 335 820 555" },
+        { id: "shell-point", name: "Pointed top", path: "M425 205 L500 120 L575 205" }
+      ]
+    },
+    train: {
+      name: "Train",
+      note: "Look for the long row of windows and the large front door or front face. Keep the language concrete and visually descriptive.",
+      art: '<rect x="140" y="220" width="720" height="330" rx="45" fill="#d9b58c" stroke="#fff0d8" stroke-width="12"/><path d="M140 410 H860" stroke="#76513d" stroke-width="18"/><rect x="190" y="275" width="135" height="105" rx="8" fill="#7b9ba5"/><rect x="355" y="275" width="135" height="105" rx="8" fill="#7b9ba5"/><rect x="520" y="275" width="135" height="105" rx="8" fill="#7b9ba5"/><rect x="685" y="275" width="120" height="105" rx="8" fill="#7b9ba5"/><rect x="410" y="425" width="180" height="125" rx="10" fill="#98633f"/><circle cx="270" cy="570" r="52" fill="#30231d" stroke="#d9b58c" stroke-width="12"/><circle cx="730" cy="570" r="52" fill="#30231d" stroke="#d9b58c" stroke-width="12"/>',
+      features: [
+        { id: "train-windows", name: "Row of many windows", path: "M190 275 H805 V380 H190 Z" },
+        { id: "train-door", name: "Large door in front", path: "M410 425 H590 V550 H410 Z" },
+        { id: "train-wheels", name: "Two large round wheels", path: "M270 570 m-52 0 a52 52 0 1 0 104 0 a52 52 0 1 0 -104 0 M730 570 m-52 0 a52 52 0 1 0 104 0 a52 52 0 1 0 -104 0" }
+      ]
+    },
+    cat: {
+      name: "Cat",
+      note: "A cat may be recognized by visual details such as triangle-shaped ears, whiskers, and a tail. Select the features that are consistently visible in the chosen image.",
+      art: '<path d="M280 250 L250 100 L410 205 Q500 170 590 205 L750 100 L720 250 Q790 340 750 470 Q680 600 500 600 Q320 600 250 470 Q210 340 280 250Z" fill="#c89b75" stroke="#fff0d8" stroke-width="12"/><path d="M335 350 Q390 300 445 350 M555 350 Q610 300 665 350" fill="none" stroke="#30231d" stroke-width="18" stroke-linecap="round"/><path d="M470 425 Q500 400 530 425 Q500 465 470 425Z" fill="#8d5148"/><path d="M500 450 L500 490 M500 490 Q460 520 430 490 M500 490 Q540 520 570 490" fill="none" stroke="#30231d" stroke-width="10"/><path d="M270 440 L100 410 M270 475 L100 485 M730 440 L900 410 M730 475 L900 485 M735 520 C900 600 900 340 800 390" stroke="#fff0d8" stroke-width="10"/>',
+      features: [
+        { id: "cat-ears", name: "Two triangle-shaped ears", path: "M280 250 L250 100 L410 205 M590 205 L750 100 L720 250" },
+        { id: "cat-whiskers", name: "Long whiskers", path: "M270 440 L100 410 M270 475 L100 485 M730 440 L900 410 M730 475 L900 485" },
+        { id: "cat-tail", name: "Curved tail", path: "M735 520 C900 600 900 340 800 390" }
+      ]
+    },
+    mug: {
+      name: "Mug",
+      note: "Look for the cup's round opening, tall body, and curved handle. These are visible structural features rather than the mug's use.",
+      art: '<path d="M250 220 H700 L660 590 Q475 640 290 590Z" fill="#b77b55" stroke="#fff0d8" stroke-width="14"/><ellipse cx="475" cy="220" rx="225" ry="65" fill="#e9d6bf" stroke="#fff0d8" stroke-width="14"/><ellipse cx="475" cy="220" rx="175" ry="38" fill="#49352b"/><path d="M700 300 C920 250 920 540 675 520" fill="none" stroke="#d6b18e" stroke-width="65"/><path d="M700 300 C920 250 920 540 675 520" fill="none" stroke="#fff0d8" stroke-width="13"/>',
+      features: [
+        { id: "mug-opening", name: "Round opening at the top", path: "M250 220 A225 65 0 1 0 700 220 A225 65 0 1 0 250 220" },
+        { id: "mug-handle", name: "Large curved handle", path: "M700 300 C920 250 920 540 675 520" },
+        { id: "mug-body", name: "Tall cup body", path: "M250 220 L290 590 Q475 640 660 590 L700 220" }
+      ]
+    }
+  };
+
+  const el = (id) => document.getElementById(id);
+  const svg = el("object-preview");
+  const art = el("object-art");
+  const overlays = el("feature-overlays");
+  const activeStroke = el("active-stroke");
+  let current = "shell";
+  let customImage = null;
+  let customName = "";\n  let customOutlineColor = RED;
+  let features = [];
+  let drawing = false;
+  let points = [];
+  let keyboardPoint = { x: 500, y: 350 };
+  let visible = new Set();
+
+  function contrastColor() {
+    if (customImage) return ALT;
+    return current === "shell" ? RED : RED;
+  }
+  function setPreviewStatus(message) { el("preview-status").textContent = message; }
+
+  function renderFeatureList() {
+    const list = el("feature-list");
+    list.replaceChildren();
+    features.forEach((feature, index) => {
+      const li = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "feature-choice";
+      button.setAttribute("aria-pressed", String(visible.has(feature.id)));
+      const dot = document.createElement("span");
+      dot.className = "feature-dot";
+      dot.style.borderColor = feature.color || contrastColor();
+      dot.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = feature.name;
+      button.append(dot, text);
+      button.addEventListener("click", () => {
+        if (visible.has(feature.id)) visible.delete(feature.id);
+        else visible.add(feature.id);
+        renderOverlays();
+        renderFeatureList();
+        setPreviewStatus(feature.name + (visible.has(feature.id) ? " highlighted." : " outline hidden."));
+      });
+      li.append(button);
+      list.append(li);
+    });
+    if (!features.length) {
+      const li = document.createElement("li");
+      li.textContent = "No feature outlines yet. Add one using the drawing tool.";
+      list.append(li);
+    }
+  }
+
+  function renderOverlays() {
+    overlays.replaceChildren();
+    features.forEach((feature) => {
+      if (!visible.has(feature.id)) return;
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", feature.path);
+      path.setAttribute("class", "feature-path");
+      path.setAttribute("stroke", feature.color || contrastColor());
+      path.setAttribute("aria-label", feature.name);
+      overlays.append(path);
+    });
+    el("svg-title").textContent = (customName || objects[current].name) + " with highlighted salient features";
+    el("svg-desc").textContent = features.filter(f => visible.has(f.id)).map(f => f.name).join(", ") || "No feature outlines currently shown.";
+  }
+
+  function loadObject(key) {
+    current = key;
+    customImage = null;
+    customName = "";
+    const item = objects[key];
+    features = item.features.map(f => ({ ...f }));
+    visible = new Set(features.map(f => f.id));
+    art.innerHTML = item.art;
+    const oldImage = art.querySelector("image");
+    if (oldImage) oldImage.remove();
+    el("preview-title").textContent = item.name;
+    el("teaching-note").textContent = item.note;
+    el("object-select").value = key;
+    el("image-upload").value = "";
+    svg.setAttribute("viewBox", "0 0 1000 700");
+    renderFeatureList();
+    renderOverlays();
+    setPreviewStatus("Showing " + item.name.toLowerCase() + " and " + features.length + " salient visual features.");
+  }
+
+  function svgPoint(event) {
+    const p = svg.createSVGPoint();
+    p.x = event.clientX; p.y = event.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function updateActiveStroke() {
+    activeStroke.setAttribute("d", points.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" "));
+  }
+
+  function finishDrawing() {
+    if (!drawing) return;
+    drawing = false;
+    svg.classList.remove("drawing");
+    el("draw-toggle").setAttribute("aria-pressed", "false");
+    el("draw-toggle").textContent = "Start drawing";
+    el("finish-draw").disabled = true;
+    const name = el("feature-name").value.trim() || "Custom visual feature";
+    if (points.length >= 2) {
+      const path = points.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" ");
+      const feature = { id: "custom-" + Date.now(), name, path, color: contrastColor() };
+      features.push(feature);
+      visible.add(feature.id);
+      renderFeatureList();
+      renderOverlays();
+      setPreviewStatus(name + " added to the feature list.");
+      el("feature-name").value = "";
+    } else {
+      setPreviewStatus("The outline was too short. Start again and draw a longer line.");
+    }
+    points = [];
+    activeStroke.setAttribute("d", "");
+    el("draw-help").textContent = "Drawing is off. Select Start drawing to trace another feature.";
+  }
+
+  svg.addEventListener("keydown", (event) => {
+    if (!drawing) return;
+    const step = event.shiftKey ? 20 : 6;
+    const moves = {
+      ArrowLeft: [-step, 0], ArrowRight: [step, 0],
+      ArrowUp: [0, -step], ArrowDown: [0, step]
+    };
+    if (moves[event.key]) {
+      event.preventDefault();
+      if (!points.length) points.push({ ...keyboardPoint });
+      keyboardPoint = {
+        x: Math.max(0, Math.min(1000, keyboardPoint.x + moves[event.key][0])),
+        y: Math.max(0, Math.min(700, keyboardPoint.y + moves[event.key][1]))
+      };
+      points.push({ ...keyboardPoint });
+      updateActiveStroke();
+      el("draw-help").textContent = "Keyboard trace point " + Math.round(keyboardPoint.x) + ", " + Math.round(keyboardPoint.y) + ". Use arrow keys to continue; Enter finishes; Escape cancels.";
+      return;
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (points.length >= 2) finishDrawing();
+      else { points.push({ ...keyboardPoint }); updateActiveStroke(); }
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      el("draw-toggle").click();
+    }
+  });
+
+  svg.addEventListener("pointerdown", (event) => {
+    if (!drawing) return;
+    event.preventDefault();
+    svg.setPointerCapture(event.pointerId);
+    points = [svgPoint(event)];
+    updateActiveStroke();
+  });
+  svg.addEventListener("pointermove", (event) => {
+    if (!drawing || !points.length || !svg.hasPointerCapture(event.pointerId)) return;
+    const p = svgPoint(event);
+    const last = points[points.length - 1];
+    if (Math.hypot(p.x - last.x, p.y - last.y) > 3) points.push(p);
+    updateActiveStroke();
+  });
+  svg.addEventListener("pointerup", () => {
+    if (drawing && points.length) finishDrawing();
+  });
+  svg.addEventListener("pointercancel", finishDrawing);
+
+
+  // Import prompt-generated stimuli as editable candidates. The educator still
+  // supplies the image and traces outlines; text suggestions are never treated
+  // as verified image coordinates.
+  el("stimuli-upload").addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const payload = JSON.parse(String(reader.result));
+        const rows = Array.isArray(payload.stimuli) ? payload.stimuli : [];
+        if (!rows.length) throw new Error("The JSON must contain a non-empty stimuli array.");
+        let imported = 0;
+        rows.forEach((row) => {
+          const name = String(row.object_name || "").trim();
+          const candidates = Array.isArray(row.visual_features) ? row.visual_features : [];
+          const valid = candidates.filter(f => f && f.visual_only === true && String(f.label || "").trim());
+          if (!name || valid.length < 2 || valid.length > 3) return;
+          const id = String(row.id || name.toLowerCase().replace(/[^a-z0-9]+/g, "-")).replace(/[^a-z0-9-]/g, "");
+          if (!id) return;
+          const key = "generated-" + id;
+          objects[key] = {
+            name,
+            note: "AI-generated candidate features. Educator review is required. Upload a matching image, verify each detail is visible and useful for this learner, then trace the feature outlines.",
+            art: "",
+            features: valid.map((f, index) => ({
+              id: key + "-feature-" + (index + 1),
+              name: String(f.label).trim(),
+              path: ""
+            }))
+          };
+          let option = el("object-select").querySelector('option[value="' + key + '"]');
+          if (!option) {
+            option = document.createElement("option");
+            option.value = key;
+            el("object-select").append(option);
+          }
+          option.textContent = name + " (review)";
+          imported++;
+        });
+        if (!imported) throw new Error("No valid stimuli found. Each item needs an object_name and 2–3 visual_features with visual_only: true.");
+        const first = Object.keys(objects).filter(key => key.startsWith("generated-")).slice(-imported)[0];
+        loadObject(first);
+        setPreviewStatus(imported + " candidate object(s) imported. Review descriptions, upload the matching image, and trace each outline before use.");
+      } catch (error) {
+        setPreviewStatus("Could not import stimuli JSON: " + error.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  el("object-select").addEventListener("change", (event) => loadObject(event.target.value));
+  el("draw-toggle").addEventListener("click", () => {
+    drawing = !drawing;
+    svg.classList.toggle("drawing", drawing);
+    if (drawing) {
+      keyboardPoint = { x: 500, y: 350 };
+      points = [{ ...keyboardPoint }];
+      updateActiveStroke();
+      svg.focus();
+    }
+    el("draw-toggle").setAttribute("aria-pressed", String(drawing));
+    el("draw-toggle").textContent = drawing ? "Cancel drawing" : "Start drawing";
+    el("finish-draw").disabled = !drawing;
+    el("draw-help").textContent = drawing ? "Draw a line around or through the important visual detail. Release the pointer to finish." : "Drawing is off.";
+    if (!drawing) { points = []; activeStroke.setAttribute("d", ""); }
+  });
+  el("finish-draw").addEventListener("click", finishDrawing);
+  el("show-all").addEventListener("click", () => { visible = new Set(features.map(f => f.id)); renderOverlays(); renderFeatureList(); setPreviewStatus("All feature outlines are visible."); });
+  el("hide-all").addEventListener("click", () => { visible.clear(); renderOverlays(); renderFeatureList(); setPreviewStatus("All feature outlines are hidden."); });
+
+  el("image-upload").addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setPreviewStatus("Please choose a supported image file."); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        customImage = reader.result;
+        customName = file.name.replace(/\.[^.]+$/, "") || "Uploaded object";
+        const maxW = 1000, maxH = 700, scale = Math.min(maxW / image.naturalWidth, maxH / image.naturalHeight);
+        const w = Math.round(image.naturalWidth * scale), h = Math.round(image.naturalHeight * scale);
+        const x = Math.round((maxW - w) / 2), y = Math.round((maxH - h) / 2);
+        art.replaceChildren();
+        const imageNode = document.createElementNS(NS, "image");
+        imageNode.setAttribute("href", customImage);
+        imageNode.setAttribute("x", x); imageNode.setAttribute("y", y);
+        imageNode.setAttribute("width", w); imageNode.setAttribute("height", h);
+        imageNode.setAttribute("preserveAspectRatio", "none");
+        art.append(imageNode);
+        features = [];
+        visible.clear();
+        el("preview-title").textContent = customName;
+        el("teaching-note").textContent = "Identify two or three consistent visual details that distinguish this object. Trace each detail and give it a short, concrete visual description.";
+        renderFeatureList(); renderOverlays();
+        setPreviewStatus("Uploaded " + customName + ". Add individualized salient feature outlines.");
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function downloadPng(includeOutlines, filename) {
+    const clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns", NS);
+    clone.setAttribute("width", "2000");
+    clone.setAttribute("height", "1400");
+    clone.querySelector("#active-stroke")?.remove();
+    if (!includeOutlines) clone.querySelector("#feature-overlays")?.remove();
+    clone.querySelectorAll(".feature-path").forEach(path => {
+      if (!includeOutlines) path.remove();
+    });
+    const source = new XMLSerializer().serializeToString(clone);
+    const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 2000; canvas.height = 1400;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((png) => {
+        if (!png) { setPreviewStatus("PNG export failed. Please try again."); return; }
+        const link = document.createElement("a");
+        const pngUrl = URL.createObjectURL(png);
+        link.href = pngUrl; link.download = filename;
+        document.body.append(link); link.click(); link.remove();
+        URL.revokeObjectURL(pngUrl);
+        setPreviewStatus("Downloaded " + filename + ".");
+      }, "image/png");
+    };
+    image.onerror = () => { URL.revokeObjectURL(url); setPreviewStatus("Could not render the image for export."); };
+    image.src = url;
+  }
+  el("download-image").addEventListener("click", () => downloadPng(true, "salient-features-" + (customName || current) + ".png"));
+  el("download-original").addEventListener("click", () => downloadPng(false, "object-preview-" + (customName || current) + ".png"));
+
+  loadObject("shell");
+})();
