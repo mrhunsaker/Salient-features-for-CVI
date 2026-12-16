@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://docs.astral.sh/uv/)
-[![Docs](https://img.shields.io/badge/docs-Zensical%20%2B%20Catppuccin-CBA6F7?logo=materialformkdocs&logoColor=white)](https://mrhunsaker.github.io/Salient-features-for-CVI/)
+[![Docs](https://img.shields.io/badge/docs-Zensical%20%2B%20Catppuccin-CBA6F7?logo=materialformkdocs&logoColor=white)](https://mrhunsaker.github.io/Salient-features-for-CVI/)\n[![Docs build](https://img.shields.io/github/actions/workflow/status/mrhunsaker/Salient-features-for-CVI/docs.yml?branch=main&label=docs%20build)](https://github.com/mrhunsaker/Salient-features-for-CVI/actions/workflows/docs.yml)
 [![Issues](https://img.shields.io/github/issues/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI/issues)
 [![Pull requests](https://img.shields.io/github/issues-pr/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI/pulls)
 [![Last commit](https://img.shields.io/github/last-commit/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI/commits/main)
