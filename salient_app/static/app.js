@@ -71,6 +71,8 @@
   let points = [];
   let keyboardPoint = { x: 500, y: 350 };
   let visible = new Set();
+  let generatedOverlayGroups = null;
+  let generatedZipJobId = "";
 
   function contrastColor() {
     if (customImage) return ALT;
@@ -124,18 +126,25 @@
   }
 
   function renderOverlays() {
-    overlays.replaceChildren();
-    features.forEach((feature) => {
-      if (!visible.has(feature.id)) return;
-      const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", feature.path);
-      path.setAttribute("class", "feature-path");
-      path.setAttribute("stroke", feature.color || contrastColor());
-      path.setAttribute("aria-label", feature.name);
-      overlays.append(path);
-    });
-    el("svg-title").textContent = (customName || objects[current].name) + " with highlighted salient features";
-    el("svg-desc").textContent = features.filter(f => visible.has(f.id)).map(f => f.name).join(", ") || "No feature outlines currently shown.";
+    if (generatedOverlayGroups) {
+      generatedOverlayGroups.forEach((group, featureId) => {
+        group.setAttribute("visibility", visible.has(featureId) ? "visible" : "hidden");
+      });
+    } else {
+      overlays.replaceChildren();
+      features.forEach((feature) => {
+        if (!visible.has(feature.id)) return;
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", feature.path);
+        path.setAttribute("class", "feature-path");
+        path.setAttribute("stroke", feature.color || contrastColor());
+        path.setAttribute("aria-label", feature.name);
+        overlays.append(path);
+      });
+    }
+    const shown = features.filter(f => visible.has(f.id)).map(f => f.name);
+    el("svg-title").textContent = (customName || objects[current].name) + (shown.length ? " with highlighted salient features" : " — original object");
+    el("svg-desc").textContent = shown.join(", ") || "Complete object with no feature outlines.";
   }
 
   function loadObject(key) {
@@ -144,8 +153,25 @@
     customName = "";
     const item = objects[key];
     features = item.features.map(f => ({ ...f }));
-    visible = new Set(features.map(f => f.id));
-    art.innerHTML = item.art;
+    generatedOverlayGroups = null;
+    overlays.replaceChildren();
+    if (item.generatedSvg) {
+      const parsed = new DOMParser().parseFromString(item.generatedSvg, "image/svg+xml");
+      const sourceArt = parsed.querySelector("#object-art");
+      const sourceOverlays = parsed.querySelector("#feature-overlays");
+      if (parsed.querySelector("parsererror") || !sourceArt || !sourceOverlays) {
+        setPreviewStatus("The generated SVG preview could not be parsed.");
+        return;
+      }
+      art.replaceChildren(...[...sourceArt.childNodes].map(node => document.importNode(node, true)));
+      const groups = [...sourceOverlays.querySelectorAll("[data-feature-id]")];
+      groups.forEach(group => overlays.append(document.importNode(group, true)));
+      generatedOverlayGroups = new Map([...overlays.querySelectorAll("[data-feature-id]")].map(group => [group.getAttribute("data-feature-id"), group]));
+      visible = new Set();
+    } else {
+      visible = new Set(features.map(f => f.id));
+      art.innerHTML = item.art || "";
+    }
     const oldImage = art.querySelector("image");
     if (oldImage) oldImage.remove();
     el("preview-title").textContent = item.name;
@@ -156,7 +182,9 @@
     svg.setAttribute("viewBox", "0 0 1000 700");
     renderFeatureList();
     renderOverlays();
-    setPreviewStatus("Showing " + item.name.toLowerCase() + " and " + features.length + " salient visual features.");
+    setPreviewStatus(item.generatedSvg
+      ? "Showing the complete " + item.name.toLowerCase() + " with all feature traces hidden. Select features to reveal their outlines."
+      : "Showing " + item.name.toLowerCase() + " and " + features.length + " salient visual features.");
   }
 
   function svgPoint(event) {
@@ -784,11 +812,13 @@
     }
     generationBusy = true;
     updateGenerateButtonState();
-    button.textContent = "Generating feature images…";
+    button.textContent = "Generating complete object…";
+    el("download-generation-zip").disabled = true;
+    generatedZipJobId = "";
     el("llm-activity-log").replaceChildren();
-    el("llm-activity-status").textContent = "Queued · preparing the approved feature prompts. No provider request is sent until the job starts.";
+    el("llm-activity-status").textContent = "Queued · preparing one complete object illustration and its separate feature traces.";
     el("llm-activity-status").classList.remove("is-processing");
-    setPreviewStatus("Preparing approved feature prompts for " + provider + ".");
+    setPreviewStatus("Generating the complete " + objects[objectId].name.toLowerCase() + " and tracing its features.");
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
@@ -797,23 +827,33 @@
       });
       const started = await response.json();
       if (!response.ok) throw new Error(started.error || "Could not start image generation.");
-      el("llm-activity-status").textContent = "Generation job " + started.job_id.slice(0, 8) + " · waiting for the provider request to begin…";
+      el("llm-activity-status").textContent = "Generation job " + started.job_id.slice(0, 8) + " · waiting for the complete object illustration…";
       const result = await monitorGenerationJob(started.job_id);
-      el("llm-activity-status").textContent = "Complete · " + (result.manifest?.variants?.length || 0) + " feature image(s) generated. The ZIP download is starting.";
+      const previewResponse = await fetch("/api/generate/preview?job_id=" + encodeURIComponent(started.job_id));
+      const preview = await previewResponse.json();
+      if (!previewResponse.ok) throw new Error(preview.error || "The generated object preview could not be loaded.");
+      objects[objectId].generatedSvg = preview.svg;
+      objects[objectId].features = objects[objectId].features.map(feature => ({...feature, path: ""}));
+      generatedZipJobId = started.job_id;
+      loadObject(objectId);
+      el("download-generation-zip").disabled = false;
+      el("llm-activity-status").textContent = "Complete · the whole object is now in the preview. Select individual features to reveal their traces; download the ZIP whenever you are ready.";
       el("llm-activity-status").classList.remove("is-processing");
-      // Let the browser handle the Content-Disposition download directly.
-      // This avoids short-lived blob URLs and synthetic-anchor timing issues.
-      window.location.assign("/api/generate/download?job_id=" + encodeURIComponent(started.job_id));
-      setPreviewStatus("Generated and downloaded the SVG + PNG feature-image ZIP for " + objects[objectId].name + ".");
+      setPreviewStatus("Generated " + objects[objectId].name + ". The unoutlined object is displayed; feature traces are available to toggle.");
     } catch (error) {
       el("llm-activity-status").textContent = "Generation failed · " + error.message;
       el("llm-activity-status").classList.remove("is-processing");
       setPreviewStatus("Generation error: " + error.message);
     } finally {
       generationBusy = false;
-      button.textContent = "Generate images and download ZIP";
+      button.textContent = "Generate object and feature traces";
       updateGenerateButtonState();
     }
+  });
+
+  el("download-generation-zip").addEventListener("click", () => {
+    if (!generatedZipJobId) return;
+    window.location.assign("/api/generate/download?job_id=" + encodeURIComponent(generatedZipJobId));
   });
 
   initializeGeneration();
