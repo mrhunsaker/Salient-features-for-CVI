@@ -43,8 +43,14 @@ def _start_generation_job(object_id, provider):
     thread=threading.Thread(target=_run_generation_job,args=(job_id,object_id,provider),daemon=True)
     thread.start()
     return job_id
-STATIC_DIR=Path(__file__).resolve().parent/"static"
-ROOT_DIR=Path(sys.executable).resolve().parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parent.parent
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+ROOT_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else BUNDLE_DIR
+STATIC_DIR = BUNDLE_DIR / "salient_app" / "static"
+
+
+def _startup_log_path():
+    data_root = Path(os.getenv("LOCALAPPDATA") or Path.home())
+    return data_root / "SalientFeatures" / "logs" / "startup.log"
 
 class AppHandler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(STATIC_DIR),**kwargs)
@@ -144,20 +150,55 @@ class ReusableHTTPServer(ThreadingHTTPServer):
     daemon_threads=True
 
 def main():
-    load_dotenv(ROOT_DIR/".env",override=False)
-    db_path=initialize_database(DICTIONARY_PATH)
     parser=argparse.ArgumentParser(description="Run the Salient Features for CVI app.")
     parser.add_argument("--open",action="store_true",help="Open the app in the default browser.")
     parser.add_argument("--port",type=int,default=PORT,help=f"HTTP port (default: {PORT}).")
+    parser.add_argument("--smoke-test",action="store_true",help="Check packaged resources and database, then exit.")
+    parser.add_argument("--no-pause",action="store_true",help="Do not wait for input after a startup failure.")
     args=parser.parse_args()
-    print(f"Local dictionary database: {db_path}")
-    with ReusableHTTPServer((HOST,args.port),AppHandler) as server:
-        url=f"http://{HOST}:{args.port}"
-        print(f"Salient Features for CVI is running at {url}")
-        print("Provider credentials are read from the local .env file and are not sent to the browser.")
-        print("Press Ctrl+C to stop.")
-        if args.open: threading.Timer(0.6,lambda:webbrowser.open(url)).start()
-        try: server.serve_forever()
-        except KeyboardInterrupt: print("\nShutting down Salient Features for CVI.")
+    try:
+        load_dotenv(ROOT_DIR/".env",override=False)
+        from salient_app.generation import PROMPT_PATH
+        required = {
+            "web interface": STATIC_DIR / "index.html",
+            "dictionary": DICTIONARY_PATH,
+            "generation prompt": PROMPT_PATH,
+        }
+        missing = [f"{name}: {path}" for name,path in required.items() if not path.is_file()]
+        if missing:
+            raise FileNotFoundError("Required application resources are missing:\n" + "\n".join(missing))
+        db_path=initialize_database(DICTIONARY_PATH)
+        if args.smoke_test:
+            print("Packaged startup checks passed.")
+            print(f"Web interface: {STATIC_DIR}")
+            print(f"Dictionary: {DICTIONARY_PATH}")
+            print(f"Local database: {db_path}")
+            return
+        print(f"Local dictionary database: {db_path}")
+        with ReusableHTTPServer((HOST,args.port),AppHandler) as server:
+            url=f"http://{HOST}:{args.port}"
+            print(f"Salient Features for CVI is running at {url}")
+            print("Provider credentials are read from the local .env file and are not sent to the browser.")
+            print("Press Ctrl+C to stop.")
+            if args.open: threading.Timer(0.6,lambda:webbrowser.open(url)).start()
+            try: server.serve_forever()
+            except KeyboardInterrupt: print("\nShutting down Salient Features for CVI.")
+    except Exception:
+        import traceback
+        details=traceback.format_exc()
+        print("Salient Features Studio failed during startup.")
+        print(details)
+        try:
+            log_path=_startup_log_path()
+            log_path.parent.mkdir(parents=True,exist_ok=True)
+            log_path.write_text(details,encoding="utf-8")
+            print(f"Startup details saved to: {log_path}")
+        except Exception as log_error:
+            print(f"Could not write startup log: {log_error}")
+        if getattr(sys,"frozen",False) and not args.no_pause:
+            try: input("Press Enter to close this window...")
+            except EOFError: pass
+        raise SystemExit(1)
+
 
 if __name__=="__main__": main()

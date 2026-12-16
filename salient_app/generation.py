@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Callable
 from xml.etree import ElementTree as ET
 
-import cairosvg
 
 from salient_app.database import get_approved_entries, initialize_database
 
@@ -238,6 +237,13 @@ def generate_feature_zip(object_id: str, provider: str, progress_callback: Calla
             "svg": base_svg.decode("utf-8"),
             "manifest": manifest,
         })
+    try:
+        import cairosvg
+    except (ImportError, OSError) as exc:
+        raise GenerationError(
+            "PNG rendering could not load CairoSVG or its native Cairo library. "
+            "Reinstall the packaged application or install the Windows GTK/Cairo runtime."
+        ) from exc
     archive = io.BytesIO()
     with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as bundle:
         base_png = cairosvg.svg2png(bytestring=base_svg,output_width=2000,output_height=1400)
