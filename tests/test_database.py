@@ -66,6 +66,72 @@ class DictionaryDatabaseTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in payload["entries"]], ["mug"])
         self.assertEqual([item["id"] for item in payload["candidate_entries"]], ["car"])
 
+    def test_review_queue_and_approval_gate_generation(self):
+        candidate = database.add_dictionary_item({
+            "label": "Garden Trowel",
+            "category": "Tools",
+            "description": "A hand tool with a narrow scoop-shaped blade.",
+            "source_note": "Educator submission",
+            "features": ["Narrow pointed blade", "Short curved handle", "Small metal neck"]
+        })
+        self.assertIn(candidate["id"], [item["id"] for item in database.get_review_queue()])
+        reviewed = database.save_review_item({
+            "item_id": candidate["id"], "action": "approve",
+            "label": candidate["label"], "category": candidate["category"],
+            "description": candidate["description"], "source_note": candidate["source_note"],
+            "features": [
+                {"id": candidate["visual_features"][0]["id"], "label": "Narrow pointed blade",
+                 "description": "A narrow blade ending in a visible point.", "visual_only": True, "decision": "approved"},
+                {"id": candidate["visual_features"][1]["id"], "label": "Short curved handle",
+                 "description": "A short handle with a curved outer contour.", "visual_only": True, "decision": "approved"},
+                {"id": candidate["visual_features"][2]["id"], "label": "Small metal neck",
+                 "description": "A narrow connector between blade and handle.", "visual_only": True, "decision": "rejected"}
+            ]
+        })
+        self.assertTrue(reviewed["approved"])
+        approved = next(item for item in database.get_approved_entries() if item["id"] == candidate["id"])
+        self.assertEqual(len(approved["visual_features"]), 2)
+        self.assertTrue(all(feature["approved_for_generation"] for feature in approved["visual_features"]))
+        self.assertNotIn(candidate["id"], [item["id"] for item in database.get_review_queue()])
+
+    def test_approval_requires_two_or_three_visual_only_features(self):
+        candidate = database.add_dictionary_item({
+            "label": "Garden Rake", "category": "Tools",
+            "description": "A hand tool with a row of teeth.",
+            "source_note": "Educator submission",
+            "features": ["Row of metal teeth", "Long handle"]
+        })
+        payload = {
+            "item_id": candidate["id"], "action": "approve",
+            "label": candidate["label"], "category": candidate["category"],
+            "description": candidate["description"], "source_note": candidate["source_note"],
+            "features": [
+                {"id": f["id"], "label": f["label"], "description": f["description"],
+                 "visual_only": True, "decision": "approved"}
+                for f in candidate["visual_features"]
+            ]
+        }
+        payload["features"] = payload["features"][:1]
+        with self.assertRaisesRegex(ValueError, "two or three"):
+            database.save_review_item(payload)
+        payload["features"] = [{
+            "id": f["id"], "label": f["label"], "description": f["description"],
+            "visual_only": False, "decision": "approved"
+        } for f in candidate["visual_features"]]
+        with self.assertRaisesRegex(ValueError, "visual-only"):
+            database.save_review_item(payload)
+
+    def test_rejected_item_is_retained_but_removed_from_review_queue(self):
+        candidate = database.add_dictionary_item({
+            "label": "Unclear Object", "category": "Other",
+            "description": "An object needing identification.",
+            "source_note": "Educator submission", "features": ["Unclear shape"]
+        })
+        rejected = database.save_review_item({"item_id": candidate["id"], "action": "reject"})
+        self.assertEqual(rejected["review_status"], "rejected")
+        self.assertFalse(rejected["approved"])
+        self.assertNotIn(candidate["id"], [item["id"] for item in database.get_review_queue()])
+
 
 if __name__ == "__main__":
     unittest.main()
