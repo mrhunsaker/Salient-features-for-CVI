@@ -66,7 +66,7 @@ def _insert(db, entry, approved=False):
     for i,f in enumerate(feats if isinstance(feats,list) else [],1):
         if not isinstance(f,dict) or not str(f.get("label") or "").strip(): continue
         visual=f.get("visual_only")
-        feature_review_status = str(f.get("review_status") or ("approved" if approved else "unreviewed"))
+        feature_review_status = _lower(f.get("review_status") or ("approved" if approved else "unreviewed"))
         eligible = approved and visual is True and feature_review_status == "approved"
         db.execute("""INSERT OR IGNORE INTO features
             (id,object_id,label,description,visual_only,review_status,source_text,approved_for_generation)
@@ -169,7 +169,7 @@ def save_review_item(payload):
     if not isinstance(payload, dict):
         raise ValueError("Review submission must be an object.")
     oid = str(payload.get("item_id") or "").strip()
-    action = str(payload.get("action") or "save").strip()
+    action = _lower(payload.get("action") or "save")
     if action not in {"save", "approve", "reject"}:
         raise ValueError("Unknown review action.")
     label = _lower(payload.get("label"))
@@ -199,7 +199,7 @@ def save_review_item(payload):
             fid = str(feature.get("id") or "").strip()
             feature_label = _lower(feature.get("label"))
             feature_description = _lower(feature.get("description"))
-            decision = str(feature.get("decision") or "pending").strip()
+            decision = _lower(feature.get("decision") or "pending")
             visual_only = feature.get("visual_only") is True
             if decision not in {"pending", "approved", "rejected"}:
                 raise ValueError("Feature decisions must be pending, approved, or rejected.")
