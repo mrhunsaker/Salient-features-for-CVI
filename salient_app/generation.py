@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 
 import cairosvg
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 DICTIONARY_PATH = ROOT / "data" / "salient_features_dictionary.json"
 PROMPT_PATH = ROOT / "prompts" / "generate_image.json"
 
