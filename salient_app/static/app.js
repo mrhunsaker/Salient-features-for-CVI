@@ -345,21 +345,25 @@
       nameLabel.textContent = "Feature name";
       const name = document.createElement("input");
       name.type = "text"; name.maxLength = 120; name.required = true;
+      name.id = "review-feature-" + index + "-name"; nameLabel.htmlFor = name.id;
       name.className = "review-feature-name"; name.value = feature.label || "";
       const descriptionLabel = document.createElement("label");
       descriptionLabel.textContent = "Observable visual description";
       const description = document.createElement("textarea");
       description.rows = 2; description.maxLength = 600; description.required = true;
+      description.id = "review-feature-" + index + "-description"; descriptionLabel.htmlFor = description.id;
       description.className = "review-feature-description"; description.value = feature.description || feature.label || "";
       const visualLabel = document.createElement("label");
       visualLabel.className = "review-visual-label";
       const visual = document.createElement("input");
-      visual.type = "checkbox"; visual.className = "review-feature-visual";
+      visual.type = "checkbox"; visual.id = "review-feature-" + index + "-visual"; visual.className = "review-feature-visual";
       visual.checked = feature.visual_only === true;
+      visualLabel.htmlFor = visual.id;
       visualLabel.append(visual, document.createTextNode(" This feature is visual-only"));
       const decisionLabel = document.createElement("label");
       decisionLabel.textContent = "Educator decision";
       const decision = document.createElement("select");
+      decision.id = "review-feature-" + index + "-decision"; decisionLabel.htmlFor = decision.id;
       decision.className = "review-feature-decision";
       [["pending","Pending"],["approved","Approve"],["rejected","Reject"]].forEach(([value,text])=>{
         const option=document.createElement("option"); option.value=value; option.textContent=text; decision.append(option);
